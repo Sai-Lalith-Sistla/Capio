@@ -1,0 +1,53 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# ── Virtual environments ───────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env/
+
+# ── Environment variables ──────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Database ───────────────────────────────────────────────────────────────────
+# SQLite file is runtime state — regenerated automatically on server start
+backend/db.sqlite
+
+# ── Runtime data (user-generated, not source) ─────────────────────────────────
+# Images uploaded from phone — can be large and are not source code
+backend/inbox/
+backend/uploads/
+
+# Generated Markdown notes produced by the pipeline
+backend/archive/
+.playwright-mcp/
+
+# ── Claude Code ───────────────────────────────────────────────────────────────
+# settings.json is shared project config — keep it
+# settings.local.json is machine-specific — ignore it
+.claude/settings.local.json
+
+# ── IDE & editors ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Build / packaging ─────────────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/
+*.egg

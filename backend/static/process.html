@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Process — Capio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 28px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+    }
+    .header-inner { display: flex; align-items: center; gap: 12px; width: 100%; }
+    .logo { font-size: 17px; font-weight: 700; color: #4f46e5; letter-spacing: -0.5px; text-decoration: none; flex-shrink: 0; }
+    .header-sep { color: #cbd5e1; font-weight: 300; flex-shrink: 0; }
+    .page-name { font-size: 15px; font-weight: 600; color: #1e293b; flex: 1; }
+    .btn-back {
+      padding: 6px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .btn-back:hover { border-color: #94a3b8; color: #334155; background: #f8fafc; }
+
+    main { max-width: 860px; margin: 40px auto; padding: 0 16px 60px; }
+
+    .card { background: white; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead tr { background: #f8fafc; border-bottom: 2px solid #e2e8f0; }
+    thead th {
+      padding: 12px 20px;
+      font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: #64748b; text-align: left;
+    }
+    thead th:first-child  { width: 52px; text-align: center; }
+    thead th.col-action   { width: 100px; }
+    thead th.col-status   { min-width: 240px; }
+
+    tr.step-row { border-bottom: 1px solid #f1f5f9; transition: background 0.15s; }
+    tr.step-row:hover { background: #fafbff; }
+    tr.step-row.has-detail { border-bottom: none; }
+
+    tr.detail-row { display: none; border-bottom: 1px solid #f1f5f9; }
+    tr.detail-row.visible { display: table-row; }
+
+    td { padding: 18px 20px; vertical-align: middle; }
+    td.detail-cell { padding: 0 20px 16px; }
+
+    .step-num { text-align: center; }
+    .num-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #eef2ff; color: #4f46e5;
+      font-size: 13px; font-weight: 700;
+    }
+
+    .step-name { font-size: 15px; font-weight: 600; color: #1e293b; }
+    .step-desc { font-size: 13px; color: #64748b; margin-top: 3px; line-height: 1.4; }
+
+    .btn-run {
+      flex-shrink: 0; padding: 7px 16px;
+      background: #4f46e5; color: white;
+      border: none; border-radius: 7px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background 0.2s, opacity 0.2s; white-space: nowrap;
+    }
+    .btn-run:hover:not(:disabled) { background: #4338ca; }
+    .btn-run:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .status-pill {
+      font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 99px; white-space: nowrap;
+    }
+    .status-pill.idle    { background: #f1f5f9; color: #94a3b8; }
+    .status-pill.running { background: #eff6ff; color: #3b82f6; }
+    .status-pill.done    { background: #f0fdf4; color: #059669; }
+    .status-pill.error   { background: #fef2f2; color: #dc2626; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      display: inline-block; width: 10px; height: 10px;
+      border: 2px solid #93c5fd; border-top-color: #3b82f6;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      margin-right: 5px; vertical-align: middle;
+    }
+
+    /* ── Shared detail panel ── */
+    .detail-panel {
+      border-radius: 10px; overflow: hidden;
+      font-size: 13px; border: 1px solid;
+    }
+    .detail-panel.type-info    { border-color: #e2e8f0; background: #f8fafc; }
+    .detail-panel.type-warning { border-color: #fde68a; background: #fffbeb; }
+    .detail-panel.type-error   { border-color: #fecaca; background: #fef2f2; }
+
+    .detail-header {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 14px; line-height: 1.5; font-weight: 500;
+    }
+    .type-info    .detail-header { color: #334155; }
+    .type-warning .detail-header { color: #92400e; }
+    .type-error   .detail-header { color: #991b1b; }
+    .detail-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+    .detail-body { padding: 0 14px 12px 14px; }
+
+    /* Info rows (steps 3/4/5) */
+    .info-list { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+
+    .info-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 10px; border-radius: 7px;
+      background: white; border: 1px solid #e2e8f0;
+    }
+    .info-item .mono {
+      font-family: monospace; font-size: 12px; color: #64748b;
+      flex-shrink: 0; width: 76px;
+    }
+    .info-item .muted { font-size: 12px; color: #94a3b8; }
+    .info-item .spacer { flex: 1; }
+
+    /* Platform badges */
+    .plat {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 99px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .plat.instagram { background: #fce7f3; color: #9d174d; }
+    .plat.linkedin  { background: #dbeafe; color: #1e40af; }
+    .plat.web       { background: #f0fdf4; color: #166534; }
+    .plat.unknown   { background: #f3f4f6; color: #6b7280; }
+
+    /* Notes (step 5) */
+    .note-item {
+      padding: 10px 12px; border-radius: 8px;
+      background: white; border: 1px solid #e2e8f0;
+    }
+    .note-title { font-weight: 600; color: #1e293b; margin-bottom: 5px; }
+    .note-meta  { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .note-gist  { font-size: 12px; color: #64748b; line-height: 1.5; flex: 1; min-width: 0; }
+
+    /* Error panels */
+    .missing-list { list-style: none; margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+    .missing-list li {
+      font-family: monospace; font-size: 12px; color: #78350f;
+      background: #fef3c7; padding: 3px 8px; border-radius: 4px; word-break: break-all;
+    }
+    .missing-list li::before { content: '• '; }
+
+    .detail-actions {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-top: 1px solid rgba(0,0,0,0.06);
+    }
+    .btn-cleanup {
+      padding: 6px 14px; background: #f59e0b; color: white;
+      border: none; border-radius: 6px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn-cleanup:hover { background: #d97706; }
+    .btn-dismiss {
+      padding: 6px 14px; background: none; border: 1px solid #e2e8f0;
+      border-radius: 6px; font-size: 13px; color: #64748b; cursor: pointer;
+    }
+    .btn-dismiss:hover { border-color: #94a3b8; }
+
+    @media (max-width: 640px) {
+      /* Flatten table into block flow */
+      table, tbody { display: block; }
+      thead { display: none; }
+
+      /* Each step becomes a 3-col × 2-row grid card */
+      tr.step-row {
+        display: grid;
+        grid-template-columns: 36px 1fr auto;
+        grid-template-rows: auto auto;
+        column-gap: 10px;
+        row-gap: 8px;
+        padding: 16px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      tr.step-row.has-detail { border-bottom: none; }
+      tr.step-row td { padding: 0; vertical-align: unset; }
+
+      /* Col 1: badge — spans both rows */
+      td.step-num {
+        grid-column: 1; grid-row: 1 / 3;
+        display: flex; align-items: flex-start;
+        padding-top: 1px; text-align: left;
+      }
+      /* Col 2, Row 1: step name + desc */
+      td.step-num + td { grid-column: 2; grid-row: 1; }
+      /* Col 3, Row 1: Run button */
+      td.step-num + td + td {
+        grid-column: 3; grid-row: 1;
+        display: flex; align-items: flex-start; padding-top: 1px;
+      }
+      /* Col 2-3, Row 2: status pill */
+      td.step-num + td + td + td { grid-column: 2 / 4; grid-row: 2; }
+
+      /* Detail rows */
+      tr.detail-row.visible { display: block; }
+      td.detail-cell { padding: 0 16px 16px; }
+
+      /* Keep description visible — it fits in the new layout */
+      .step-desc { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="/">Capio</a>
+    <span class="header-sep">/</span>
+    <span class="page-name">Process</span>
+    <a class="btn-back" href="/">← Back</a>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Process</th>
+          <th class="col-action">Action</th>
+          <th class="col-status">Status</th>
+        </tr>
+      </thead>
+      <tbody id="pipeline-body"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+  const STEPS = [
+    {
+      id: 1, hasInfo: false,
+      name: 'Enter image detail',
+      desc: 'Scan the inbox folder and register new images in the database',
+      endpoint: '/process/scan-inbox',
+      resultFn: d => `${d.added} added, ${d.already_registered} already registered`,
+    },
+    {
+      id: 2, hasInfo: false,
+      name: 'Batching classifier',
+      desc: 'Detect continuous screenshots and group them with a shared batch ID',
+      endpoint: '/process/batch-classify',
+      resultFn: d => `${d.batches_created} batches, ${d.images_grouped} images grouped`,
+    },
+    {
+      id: 3, hasInfo: true,
+      name: 'EasyOCR Run',
+      desc: 'Extract text from each image, save JSON and TOON per batch',
+      endpoint: '/process/ocr',
+      resultFn: d => {
+        let s = `${d.batches_processed} batches processed`;
+        if (d.no_text_count) s += `, ${d.no_text_count} no text`;
+        return s;
+      },
+    },
+    {
+      id: 4, hasInfo: true,
+      name: 'Identify platform',
+      desc: 'Classify each batch as Instagram, LinkedIn, web, or unknown',
+      endpoint: '/process/identify-platform',
+      resultFn: d => `${d.classified} batches classified`,
+    },
+    {
+      id: 5, hasInfo: true,
+      name: 'Generate processed text',
+      desc: 'Send merged text to LLM, remove noise, save as Markdown notes',
+      endpoint: '/process/generate-text',
+      resultFn: d => `${d.processed} notes created`,
+    },
+  ];
+
+  const PLAT_ICON = { instagram: '📷', linkedin: '💼', web: '🌐', unknown: '❓' };
+
+  function platBadges(platforms) {
+    if (!Array.isArray(platforms)) {
+      try { platforms = JSON.parse(platforms); } catch { platforms = [platforms]; }
+    }
+    return platforms.map(p =>
+      `<span class="plat ${p}">${PLAT_ICON[p] || '❓'} ${p}</span>`
+    ).join(' ');
+  }
+
+  const tbody = document.getElementById('pipeline-body');
+
+  STEPS.forEach(step => {
+    const tr = document.createElement('tr');
+    tr.className = 'step-row';
+    tr.id = `step-row-${step.id}`;
+    tr.innerHTML = `
+      <td class="step-num"><span class="num-badge">${step.id}</span></td>
+      <td>
+        <div class="step-name">${step.name}</div>
+        <div class="step-desc">${step.desc}</div>
+      </td>
+      <td><button class="btn-run" id="btn-${step.id}" onclick="runStep(${step.id})">Run</button></td>
+      <td><span class="status-pill idle" id="status-${step.id}">—</span></td>`;
+    tbody.appendChild(tr);
+
+    // Detail row (used for both success info and errors)
+    const dtr = document.createElement('tr');
+    dtr.className = 'detail-row';
+    dtr.id = `detail-row-${step.id}`;
+    dtr.innerHTML = `<td colspan="4" class="detail-cell"><div class="detail-panel" id="detail-panel-${step.id}"></div></td>`;
+    tbody.appendChild(dtr);
+  });
+
+  // ── Run a step ────────────────────────────────────────────────────────────
+
+  async function runStep(stepId) {
+    const step = STEPS.find(s => s.id === stepId);
+    const btn  = document.getElementById(`btn-${stepId}`);
+    const pill = document.getElementById(`status-${stepId}`);
+
+    hideDetail(stepId);
+    btn.disabled = true;
+    pill.className = 'status-pill running';
+    pill.innerHTML = '<span class="spinner"></span>Running…';
+
+    try {
+      const res  = await fetch(step.endpoint, { method: 'POST' });
+      const data = await res.json();
+
+      if (res.ok) {
+        pill.className = 'status-pill done';
+        pill.textContent = '✓ ' + step.resultFn(data);
+        btn.textContent = 'Re-run';
+        if (step.hasInfo) showInfo(stepId, data);
+      } else {
+        pill.className = 'status-pill error';
+        pill.textContent = '✗ Failed';
+        showError(stepId, data.detail);
+      }
+    } catch (err) {
+      pill.className = 'status-pill error';
+      pill.textContent = '✗ Failed';
+      showError(stepId, { error: 'internal', message: err.message || 'Could not reach server.' });
+    }
+
+    btn.disabled = false;
+  }
+
+  // ── Shared show/hide ──────────────────────────────────────────────────────
+
+  function hideDetail(stepId) {
+    document.getElementById(`detail-row-${stepId}`)?.classList.remove('visible');
+    document.getElementById(`step-row-${stepId}`)?.classList.remove('has-detail');
+  }
+
+  function _showDetail(stepId, type, html) {
+    const panel   = document.getElementById(`detail-panel-${stepId}`);
+    const detRow  = document.getElementById(`detail-row-${stepId}`);
+    const stepRow = document.getElementById(`step-row-${stepId}`);
+    panel.className = `detail-panel type-${type}`;
+    panel.innerHTML = html;
+    stepRow.classList.add('has-detail');
+    detRow.classList.add('visible');
+  }
+
+  // ── Success info panels (steps 3, 4, 5) ──────────────────────────────────
+
+  function showInfo(stepId, data) {
+    let body = '';
+
+    if (stepId === 3 && data.summary?.length) {
+      const totalImages = data.summary.reduce((s, b) => s + b.image_count, 0);
+      const totalChars  = data.summary.reduce((s, b) => s + b.char_count,  0);
+      const noTextLine  = data.no_text_count
+        ? `&nbsp;·&nbsp; <span style="color:#94a3b8">${data.no_text_count} skipped (no text)</span>`
+        : '';
+      body = `
+        <div class="detail-header">
+          <span class="detail-icon">✓</span>
+          <span>${data.batches_processed} batch${data.batches_processed !== 1 ? 'es' : ''}
+            &nbsp;·&nbsp; ${totalImages} images
+            &nbsp;·&nbsp; ${totalChars.toLocaleString()} chars extracted${noTextLine}</span>
+        </div>
+        <div class="detail-body">
+          <div class="info-list">
+            ${data.summary.map(b => `
+              <div class="info-item">
+                <span class="mono">${b.batch_id}</span>
+                <span class="muted">${b.image_count} image${b.image_count !== 1 ? 's' : ''}</span>
+                <span class="spacer"></span>
+                ${b.no_text
+                  ? '<span style="font-size:11px;color:#94a3b8;font-style:italic">no text</span>'
+                  : `<span class="muted">${b.char_count.toLocaleString()} chars</span>`}
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    else if (stepId === 4 && data.results?.length) {
+      body = `
+        <div class="detail-header">
+          <span class="detail-icon">✓</span>
+          <span>${data.classified} batch${data.classified !== 1 ? 'es' : ''} classified</span>
+        </div>
+        <div class="detail-body">
+          <div class="info-list">
+            ${data.results.map(r => `
+              <div class="info-item">
+                <span class="mono">${r.batch_id}</span>
+                <span class="muted">${r.image_count} image${r.image_count !== 1 ? 's' : ''}</span>
+                <span class="spacer"></span>
+                ${platBadges(r.platform)}
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    else if (stepId === 5 && data.notes?.length) {
+      body = `
+        <div class="detail-header">
+          <span class="detail-icon">✓</span>
+          <span>${data.processed} note${data.processed !== 1 ? 's' : ''} saved to archive</span>
+        </div>
+        <div class="detail-body">
+          <div class="info-list">
+            ${data.notes.map(n => `
+              <div class="note-item">
+                <div class="note-title">${n.title}</div>
+                <div class="note-meta">
+                  ${platBadges(n.platform)}
+                  <span class="note-gist">${n.gist}</span>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    if (body) _showDetail(stepId, 'info', body);
+  }
+
+  // ── Error panels ──────────────────────────────────────────────────────────
+
+  function showError(stepId, detail) {
+    if (typeof detail === 'string') detail = { error: 'internal', message: detail };
+    detail = detail || { error: 'internal', message: 'An unexpected error occurred.' };
+
+    const isFileMissing = detail.error === 'file_not_found';
+    const type = isFileMissing ? 'warning' : 'error';
+
+    let body = `
+      <div class="detail-header">
+        <span class="detail-icon">${isFileMissing ? '⚠️' : '✗'}</span>
+        <span>${detail.message || 'An error occurred.'}</span>
+      </div>`;
+
+    if (isFileMissing && detail.missing?.length) {
+      body += `
+        <div class="detail-body">
+          <ul class="missing-list">
+            ${detail.missing.map(f => `<li>${f}</li>`).join('')}
+          </ul>
+        </div>`;
+    }
+
+    body += `<div class="detail-actions">`;
+    if (isFileMissing) body += `<a class="btn-cleanup" href="/cleanup">→ Go to Clean Up</a>`;
+    body += `<button class="btn-dismiss" onclick="hideDetail(${stepId})">Dismiss</button>
+    </div>`;
+
+    _showDetail(stepId, type, body);
+  }
+</script>
+</body>
+</html>

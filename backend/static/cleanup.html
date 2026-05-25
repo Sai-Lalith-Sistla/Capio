@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Capio · Clean Up</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 28px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+    }
+    .header-inner { display: flex; align-items: center; gap: 12px; width: 100%; }
+    .logo { font-size: 17px; font-weight: 700; color: #4f46e5; letter-spacing: -0.5px; text-decoration: none; flex-shrink: 0; }
+    .header-sep { color: #cbd5e1; font-weight: 300; flex-shrink: 0; }
+    .page-name { font-size: 15px; font-weight: 600; color: #1e293b; flex: 1; }
+    .btn-back {
+      padding: 6px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .btn-back:hover { border-color: #94a3b8; color: #334155; background: #f8fafc; }
+
+    main {
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    h1 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── stat bar ─────────────────────────────────────────────────── */
+    .stat-bar {
+      display: flex;
+      gap: 12px;
+    }
+
+    .stat {
+      flex: 1;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 34px;
+      font-weight: 800;
+      color: #1e293b;
+      line-height: 1;
+    }
+    .stat-value.red  { color: #ef4444; }
+    .stat-value.zero { color: #94a3b8; }
+    .stat-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* ── card ─────────────────────────────────────────────────────── */
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-head h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .count-badge {
+      font-size: 12px;
+      font-weight: 700;
+      background: #fef2f2;
+      color: #ef4444;
+      padding: 2px 10px;
+      border-radius: 99px;
+    }
+    .count-badge.zero {
+      background: #f1f5f9;
+      color: #94a3b8;
+    }
+
+    /* ── table ────────────────────────────────────────────────────── */
+    .tbl-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 10px 22px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      background: #f8fafc;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    td {
+      padding: 11px 22px;
+      border-bottom: 1px solid #f8fafc;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; color: #475569; }
+    .dim  { color: #94a3b8; font-size: 12px; }
+
+    .empty-row td {
+      text-align: center;
+      padding: 28px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    /* ── action bar ───────────────────────────────────────────────── */
+    .action-bar {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .action-bar p {
+      flex: 1;
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.5;
+      min-width: 180px;
+    }
+
+    button {
+      padding: 10px 22px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+    button:disabled { opacity: 0.4; cursor: default; }
+
+    .btn-refresh {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .btn-refresh:hover:not(:disabled) { background: #e2e8f0; }
+
+    .btn-delete {
+      background: #ef4444;
+      color: white;
+    }
+    .btn-delete:hover:not(:disabled) { background: #dc2626; }
+
+    /* ── status banner ────────────────────────────────────────────── */
+    #banner {
+      display: none;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    #banner.info    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    #banner.success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    #banner.error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* ── scanning spinner ─────────────────────────────────────────── */
+    #scanning {
+      text-align: center;
+      padding: 40px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    @media (max-width: 400px) {
+      .stat-bar { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="/">Capio</a>
+    <span class="header-sep">/</span>
+    <span class="page-name">Clean Up</span>
+    <a class="btn-back" href="/">← Back</a>
+  </div>
+</header>
+
+<main>
+  <!-- scanning state -->
+  <div id="scanning">Scanning inbox…</div>
+
+  <!-- stats + tables (hidden until scan completes) -->
+  <div id="content" style="display:none; display:flex; flex-direction:column; gap:20px;">
+
+    <!-- stat bar -->
+    <div class="stat-bar">
+      <div class="stat">
+        <div class="stat-label">Images</div>
+        <div class="stat-value" id="statImg">—</div>
+        <div class="stat-sub">orphaned rows</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Batches</div>
+        <div class="stat-value" id="statBatch">—</div>
+        <div class="stat-sub">orphaned rows</div>
+      </div>
+    </div>
+
+    <!-- img_tbl detail -->
+    <div class="card">
+      <div class="card-head">
+        <h2>Images — missing source files</h2>
+        <span class="count-badge" id="imgBadge">0</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Filename</th>
+              <th>Batch ID</th>
+              <th>Filepath</th>
+            </tr>
+          </thead>
+          <tbody id="imgBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- bth_image_tbl detail -->
+    <div class="card">
+      <div class="card-head">
+        <h2>Batches — with missing images</h2>
+        <span class="count-badge" id="batchBadge">0</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Batch ID</th>
+              <th>Missing / Total</th>
+              <th>Missing paths</th>
+            </tr>
+          </thead>
+          <tbody id="batchBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- action bar -->
+    <div class="action-bar">
+      <p id="actionDesc">Select an action below.</p>
+      <button class="btn-refresh" id="btnRefresh" onclick="scan()">Refresh</button>
+      <button class="btn-delete"  id="btnDelete"  onclick="doDelete()">Delete orphans</button>
+    </div>
+
+    <div id="banner"></div>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+  let lastData = null;
+
+  function setButtons(disabled) {
+    document.getElementById('btnRefresh').disabled = disabled;
+    document.getElementById('btnDelete').disabled  = disabled;
+  }
+
+  function render(data) {
+    lastData = data;
+    const hasAny = data.img_rows > 0 || data.batch_rows > 0;
+
+    // stat bar
+    const si = document.getElementById('statImg');
+    const sb = document.getElementById('statBatch');
+    si.textContent = data.img_rows;
+    sb.textContent = data.batch_rows;
+    si.className = 'stat-value' + (data.img_rows   > 0 ? ' red' : ' zero');
+    sb.className = 'stat-value' + (data.batch_rows > 0 ? ' red' : ' zero');
+
+    // img_tbl table
+    const imgBadge = document.getElementById('imgBadge');
+    imgBadge.textContent = data.img_rows;
+    imgBadge.className = 'count-badge' + (data.img_rows === 0 ? ' zero' : '');
+
+    const imgBody = document.getElementById('imgBody');
+    if (data.missing_images.length === 0) {
+      imgBody.innerHTML = '<tr class="empty-row"><td colspan="4">No orphaned rows</td></tr>';
+    } else {
+      imgBody.innerHTML = data.missing_images.map(r =>
+        `<tr>
+          <td class="mono">${r.id}</td>
+          <td>${r.filename}</td>
+          <td class="mono dim">${r.batch_id ?? '—'}</td>
+          <td class="mono dim">${r.filepath.split(/[\\/]/).pop()}</td>
+        </tr>`
+      ).join('');
+    }
+
+    // bth_image_tbl table
+    const batchBadge = document.getElementById('batchBadge');
+    batchBadge.textContent = data.batch_rows;
+    batchBadge.className = 'count-badge' + (data.batch_rows === 0 ? ' zero' : '');
+
+    const batchBody = document.getElementById('batchBody');
+    if (data.orphan_batches.length === 0) {
+      batchBody.innerHTML = '<tr class="empty-row"><td colspan="3">No orphaned batches</td></tr>';
+    } else {
+      batchBody.innerHTML = data.orphan_batches.map(b =>
+        `<tr>
+          <td class="mono dim">${b.batch_id}</td>
+          <td>${b.missing_paths.length} / ${b.total_paths}</td>
+          <td class="mono dim">${b.missing_paths.map(p => p.split(/[\\/]/).pop()).join(', ')}</td>
+        </tr>`
+      ).join('');
+    }
+
+    // action description
+    document.getElementById('actionDesc').textContent = hasAny
+      ? `${data.img_rows} image record${data.img_rows !== 1 ? 's' : ''} and ${data.batch_rows} batch record${data.batch_rows !== 1 ? 's' : ''} have no matching files and will be deleted.`
+      : 'Nothing to clean up — all images are accounted for.';
+
+    document.getElementById('btnDelete').disabled = !hasAny;
+  }
+
+  function showBanner(type, html) {
+    const b = document.getElementById('banner');
+    b.className = type;
+    b.innerHTML = html;
+    b.style.display = 'block';
+  }
+
+  async function scan() {
+    document.getElementById('scanning').style.display = 'block';
+    document.getElementById('content').style.display  = 'none';
+    document.getElementById('banner').style.display   = 'none';
+    setButtons(true);
+
+    try {
+      const res  = await fetch('/cleanup/missing?dry_run=true', { method: 'POST' });
+      const data = await res.json();
+      render(data);
+      document.getElementById('scanning').style.display = 'none';
+      document.getElementById('content').style.display  = 'flex';
+    } catch (err) {
+      document.getElementById('scanning').style.display = 'none';
+      document.getElementById('content').style.display  = 'flex';
+      showBanner('error', 'Scan failed: ' + err.message);
+    } finally {
+      setButtons(false);
+    }
+  }
+
+  async function doDelete() {
+    if (!lastData || (lastData.img_rows === 0 && lastData.batch_rows === 0)) return;
+    setButtons(true);
+    showBanner('info', 'Deleting…');
+
+    try {
+      const res  = await fetch('/cleanup/missing?dry_run=false', { method: 'POST' });
+      const data = await res.json();
+      showBanner('success',
+        `<strong>Deleted:</strong> ${data.img_rows} img_tbl row${data.img_rows !== 1 ? 's' : ''}, ` +
+        `${data.batch_rows} bth_image_tbl row${data.batch_rows !== 1 ? 's' : ''}.`
+      );
+      // re-scan to show updated (empty) state
+      await scan();
+    } catch (err) {
+      showBanner('error', 'Delete failed: ' + err.message);
+      setButtons(false);
+    }
+  }
+
+  // auto-scan on load
+  scan();
+</script>
+
+</body>
+</html>

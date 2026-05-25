@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload — Capio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 28px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+    }
+    .header-inner { display: flex; align-items: center; gap: 12px; width: 100%; }
+    .logo { font-size: 17px; font-weight: 700; color: #4f46e5; letter-spacing: -0.5px; text-decoration: none; flex-shrink: 0; }
+    .header-sep { color: #cbd5e1; font-weight: 300; flex-shrink: 0; }
+    .page-name { font-size: 15px; font-weight: 600; color: #1e293b; flex: 1; }
+    .btn-back {
+      padding: 6px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .btn-back:hover { border-color: #94a3b8; color: #334155; background: #f8fafc; }
+
+    main {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 16px 60px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Drop zone */
+    .drop-zone {
+      position: relative;
+      border: 2px dashed #c7d2fe;
+      border-radius: 12px;
+      padding: 44px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: #fafaff;
+    }
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .drop-icon { width: 48px; height: 48px; margin: 0 auto 12px; color: #818cf8; }
+    .drop-icon svg { width: 100%; height: 100%; }
+    .drop-title { font-size: 16px; font-weight: 600; color: #374151; }
+    .drop-sub { font-size: 13px; color: #9ca3af; margin-top: 4px; }
+
+    /* File list */
+    .file-list {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+
+    .file-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #e2e8f0;
+    }
+
+    .file-name {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .file-remove {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0 2px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .file-remove:hover { color: #ef4444; }
+
+    .file-status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .file-status.waiting  { background: #f1f5f9; color: #94a3b8; }
+    .file-status.uploading{ background: #eff6ff; color: #3b82f6; }
+    .file-status.saved    { background: #f0fdf4; color: #059669; }
+    .file-status.exists   { background: #fffbeb; color: #d97706; }
+    .file-status.failed   { background: #fef2f2; color: #dc2626; }
+
+    .file-count {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    /* Upload button */
+    .btn-upload {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+    .btn-upload:hover:not(:disabled) { background: #4338ca; }
+    .btn-upload:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Progress */
+    .progress-wrap {
+      margin-top: 14px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      height: 7px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #4f46e5;
+      border-radius: 99px;
+      transition: width 0.25s ease;
+      width: 0%;
+    }
+
+    /* Summary */
+    .summary {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      display: none;
+    }
+    .summary-title { font-size: 13px; font-weight: 600; color: #166534; margin-bottom: 8px; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #15803d;
+      padding: 2px 0;
+    }
+    .summary-row strong { font-weight: 600; }
+
+    /* Post-upload actions */
+    .btn-to-process {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .btn-to-process:hover { background: #4338ca; }
+
+    .btn-retry {
+      display: none;
+      width: 100%;
+      margin-top: 8px;
+      padding: 11px;
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1.5px solid #fecaca;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-retry:hover { background: #fee2e2; border-color: #f87171; }
+
+    .upload-again {
+      display: none;
+      margin-top: 8px;
+      width: 100%;
+      padding: 11px;
+      background: none;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .upload-again:hover { border-color: #94a3b8; }
+
+    @media (max-width: 540px) {
+      .card { padding: 18px; }
+      .file-name { white-space: normal; word-break: break-all; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="/">Capio</a>
+    <span class="header-sep">/</span>
+    <span class="page-name">Upload</span>
+    <a class="btn-back" href="/">← Back</a>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="image/*" multiple>
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div class="drop-title" id="dropTitle">Drag screenshots here</div>
+      <div class="drop-sub" id="dropSub">or click to browse files</div>
+    </div>
+
+    <div class="file-list" id="fileList"></div>
+    <div class="file-count" id="fileCount"></div>
+
+    <button class="btn-upload" id="uploadBtn" disabled>Upload to inbox</button>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="summary" id="summary">
+      <div class="summary-title">All done</div>
+      <div id="summaryRows"></div>
+    </div>
+
+    <a class="btn-to-process" id="btnToProcess" href="/process">Go to Process →</a>
+    <button class="btn-retry"  id="btnRetry">Retry failed</button>
+    <button class="upload-again" id="uploadAgain">+ Upload more</button>
+  </div>
+</main>
+
+<script>
+  if (navigator.maxTouchPoints > 0) {
+    document.getElementById('dropTitle').textContent = 'Tap to pick screenshots';
+    document.getElementById('dropSub').textContent   = 'from your camera roll or files';
+  }
+
+  const fileInput    = document.getElementById('fileInput');
+  const dropZone     = document.getElementById('dropZone');
+  const fileListEl   = document.getElementById('fileList');
+  const fileCountEl  = document.getElementById('fileCount');
+  const uploadBtn    = document.getElementById('uploadBtn');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressBar  = document.getElementById('progressBar');
+  const summaryEl    = document.getElementById('summary');
+  const summaryRows  = document.getElementById('summaryRows');
+  const btnToProcess = document.getElementById('btnToProcess');
+  const btnRetry     = document.getElementById('btnRetry');
+  const uploadAgain  = document.getElementById('uploadAgain');
+
+  // file entry: { file, status, rowEl, statusEl }
+  let entries = [];
+
+  // Drag & drop
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    addFiles([...e.dataTransfer.files]);
+  });
+
+  fileInput.addEventListener('change', () => {
+    addFiles([...fileInput.files]);
+    fileInput.value = '';
+  });
+
+  function addFiles(files) {
+    const images = files.filter(f => f.type.startsWith('image/'));
+    images.forEach(f => entries.push({ file: f, status: 'waiting' }));
+    render();
+  }
+
+  function removeEntry(index) {
+    entries.splice(index, 1);
+    render();
+  }
+
+  function render() {
+    fileListEl.innerHTML = '';
+    entries.forEach((entry, i) => {
+      const row = document.createElement('div');
+      row.className = 'file-row';
+
+      const thumb = document.createElement('img');
+      thumb.className = 'file-thumb';
+      thumb.src = URL.createObjectURL(entry.file);
+
+      const name = document.createElement('div');
+      name.className = 'file-name';
+      name.textContent = entry.file.name;
+
+      const statusBadge = document.createElement('span');
+      statusBadge.className = `file-status ${entry.status}`;
+      statusBadge.textContent = statusLabel(entry.status);
+      entry.statusEl = statusBadge;
+
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'file-remove';
+      removeBtn.textContent = '×';
+      removeBtn.title = 'Remove';
+      removeBtn.onclick = () => removeEntry(i);
+
+      // hide remove button once upload started
+      if (entry.status !== 'waiting') removeBtn.style.display = 'none';
+
+      row.append(thumb, name, statusBadge, removeBtn);
+      fileListEl.appendChild(row);
+      entry.rowEl = row;
+    });
+
+    fileCountEl.textContent = entries.length
+      ? `${entries.length} image${entries.length > 1 ? 's' : ''} selected`
+      : '';
+
+    const hasPending = entries.some(e => e.status === 'waiting');
+    uploadBtn.disabled = !hasPending || entries.some(e => e.status === 'uploading');
+    summaryEl.style.display    = 'none';
+    btnToProcess.style.display = 'none';
+    btnRetry.style.display     = 'none';
+    uploadAgain.style.display  = 'none';
+    progressWrap.style.display = 'none';
+  }
+
+  function statusLabel(status) {
+    return {
+      waiting:   'Waiting',
+      uploading: 'Uploading…',
+      saved:     '✓ Saved',
+      exists:    '⚠ Already in inbox',
+      failed:    '✗ Failed',
+    }[status] || status;
+  }
+
+  function setEntryStatus(i, status) {
+    entries[i].status = status;
+    if (entries[i].statusEl) {
+      entries[i].statusEl.className = `file-status ${status}`;
+      entries[i].statusEl.textContent = statusLabel(status);
+    }
+  }
+
+  uploadBtn.addEventListener('click', async () => {
+    const pending = entries.filter(e => e.status === 'waiting');
+    if (!pending.length) return;
+
+    uploadBtn.disabled = true;
+    progressWrap.style.display = 'block';
+    summaryEl.style.display    = 'none';
+    btnToProcess.style.display = 'none';
+    btnRetry.style.display     = 'none';
+    uploadAgain.style.display  = 'none';
+
+    fileListEl.querySelectorAll('.file-remove').forEach(b => b.style.display = 'none');
+
+    let saved = 0, exists = 0, failed = 0;
+    let done = 0;
+
+    for (let i = 0; i < entries.length; i++) {
+      if (entries[i].status !== 'waiting') continue;
+
+      setEntryStatus(i, 'uploading');
+      progressBar.style.width = `${(done / pending.length) * 100}%`;
+
+      const form = new FormData();
+      form.append('file', entries[i].file);
+
+      try {
+        const res  = await fetch('/inbox', { method: 'POST', body: form });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === 'saved')       { setEntryStatus(i, 'saved');  saved++;  }
+          else if (data.status === 'exists') { setEntryStatus(i, 'exists'); exists++; }
+          else                               { setEntryStatus(i, 'failed'); failed++; }
+        } else {
+          setEntryStatus(i, 'failed'); failed++;
+        }
+      } catch {
+        setEntryStatus(i, 'failed'); failed++;
+      }
+      done++;
+    }
+
+    progressBar.style.width = '100%';
+
+    // Summary
+    summaryEl.style.display = 'block';
+    summaryRows.innerHTML = [
+      saved  > 0 ? ['Saved to inbox',    saved]  : null,
+      exists > 0 ? ['Already in inbox',  exists] : null,
+      failed > 0 ? ['Failed',            failed] : null,
+    ].filter(Boolean).map(([label, n]) =>
+      `<div class="summary-row"><span>${label}</span><strong>${n}</strong></div>`
+    ).join('');
+
+    // Action buttons
+    if (saved > 0)  btnToProcess.style.display = 'block';
+    if (failed > 0) {
+      btnRetry.textContent   = `Retry ${failed} failed file${failed > 1 ? 's' : ''}`;
+      btnRetry.style.display = 'block';
+    }
+    uploadAgain.style.display = 'block';
+    uploadBtn.disabled = false;
+  });
+
+  btnRetry.addEventListener('click', () => {
+    entries.forEach(e => { if (e.status === 'failed') e.status = 'waiting'; });
+    render();
+    uploadBtn.click();
+  });
+
+  uploadAgain.addEventListener('click', () => {
+    entries = [];
+    progressBar.style.width = '0%';
+    render();
+  });
+</script>
+</body>
+</html>
