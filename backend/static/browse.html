@@ -1369,7 +1369,7 @@
         <td class="col-gist"     id="gist-${r.batch_id}">${wrapText(r.gist)}</td>
         <td class="col-images">${imageCount(r.image_paths)}</td>
         <td class="col-md"       id="md-${r.batch_id}">${mdCellHtml}</td>
-        <td class="col-author"><span class="trunc" title="${r.author || ''}">${r.author ? r.author : '<span class="dim">—</span>'}</span></td>
+        <td class="col-author" id="author-${r.batch_id}"><span class="trunc" title="${r.author || ''}">${r.author ? r.author : '<span class="dim">—</span>'}</span></td>
         <td class="col-date">${fmtDate(r.processed_at)}</td>
         <td class="col-actions" onclick="event.stopPropagation()">
           <button class="act-btn btn-reclassify" id="rcl-${r.batch_id}"
@@ -1623,10 +1623,13 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'error');
       const ri = rows.findIndex(r => r.batch_id === batchId);
-      if (ri !== -1) { rows[ri].title = data.title; rows[ri].gist = data.gist; rows[ri].md_filename = data.md_filename; }
-      document.getElementById(`title-${batchId}`).innerHTML = trunc(data.title);
-      document.getElementById(`gist-${batchId}`).innerHTML  = wrapText(data.gist);
-      document.getElementById(`md-${batchId}`).innerHTML    = mdCell(batchId, data.md_filename);
+      if (ri !== -1) { rows[ri].title = data.title; rows[ri].gist = data.gist; rows[ri].author = data.author ?? null; rows[ri].md_filename = data.md_filename; }
+      document.getElementById(`title-${batchId}`).innerHTML  = trunc(data.title);
+      document.getElementById(`gist-${batchId}`).innerHTML   = wrapText(data.gist);
+      document.getElementById(`md-${batchId}`).innerHTML     = mdCell(batchId, data.md_filename);
+      document.getElementById(`author-${batchId}`).innerHTML = data.author
+        ? `<span class="trunc" title="${data.author}">${data.author}</span>`
+        : '<span class="trunc"><span class="dim">—</span></span>';
     } catch (err) {
       alert('Regenerate failed: ' + err.message);
     } finally {

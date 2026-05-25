@@ -118,9 +118,13 @@ The Instagram chrome (follow button, comment bar, profile ring) is stripped. The
 
 ### Mobile view (390px — iPhone-sized browser)
 
-| Home | Upload | Process | Browse | Clean Up |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/mobile-home.png" width="130"> | <img src="docs/screenshots/mobile-upload.png" width="130"> | <img src="docs/screenshots/mobile-process.png" width="130"> | <img src="docs/screenshots/mobile-browse.png" width="130"> | <img src="docs/screenshots/mobile-cleanup.png" width="130"> |
+| Home | Upload | Process |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/mobile-home.png" width="234"> | <img src="docs/screenshots/mobile-upload.png" width="234"> | <img src="docs/screenshots/mobile-process.png" width="234"> |
+
+| Browse | Clean Up | |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/mobile-browse.png" width="234"> | <img src="docs/screenshots/mobile-cleanup.png" width="234"> | |
 
 ---
 

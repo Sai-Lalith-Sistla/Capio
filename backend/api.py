@@ -570,7 +570,7 @@ def regenerate_batch(batch_id: str):
             if old_path.exists():
                 old_path.unlink()
 
-        return {"title": result["title"], "gist": result["gist"], "md_filename": md_filename}
+        return {"title": result["title"], "gist": result["gist"], "author": result.get("author"), "md_filename": md_filename}
     except HTTPException:
         raise
     finally:
