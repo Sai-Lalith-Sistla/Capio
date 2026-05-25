@@ -8,6 +8,8 @@ Turn your phone's screenshot pile into a searchable archive. Upload screenshots 
 
 > 📱 Works on your phone too — open the app in your mobile browser over Wi-Fi. No app install needed.
 
+If Capio solves a problem you recognise, a ⭐ on this repo goes a long way — thank you!
+
 ![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-web_framework-009688?logo=fastapi&logoColor=white)
 ![EasyOCR](https://img.shields.io/badge/EasyOCR-GPU_accelerated-FF6F00)
