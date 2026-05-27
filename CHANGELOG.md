@@ -1,0 +1,140 @@
+# Changelog
+
+All notable changes to Capio are documented here.  
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+
+---
+
+## [1.0.0] — 2026-05-27
+
+### Summary
+
+First complete release of Capio — a local screenshot-to-searchable-note pipeline.  
+Captures images from a phone or desktop, runs GPU-accelerated OCR, classifies the platform (Instagram, LinkedIn, Reddit, etc.), and generates a clean Markdown note via an LLM. Everything is accessible from a mobile-friendly web UI on the local network.
+
+---
+
+### Features
+
+#### Web Interface — 5 pages
+
+| Page | Path | What it does |
+|---|---|---|
+| Home | `/` | Landing page with feature overview |
+| Upload | `/upload` | Drag-and-drop screenshot intake |
+| Process | `/process` | Step-by-step pipeline runner |
+| Browse | `/browse` | Searchable, filterable archive |
+| Clean Up | `/cleanup` | Orphan detection and deletion |
+
+All pages share a consistent single-tier header (56 px) — logo, separator, page name, and a Back button. Fully responsive down to 390 px (Android browser).
+
+#### 5-Step Processing Pipeline
+
+Each step is individually triggerable from the Process page.
+
+**Step 1 — Scan Inbox** (`POST /process/scan-inbox`)  
+Walks `backend/inbox/`, registers new images into `img_tbl`, resolves EXIF-based timestamps, and detects duplicate filenames.
+
+**Step 2 — Group Continuous Screenshots** (`POST /process/batch-classify`)  
+Groups related screenshots into batches using a 3-signal majority vote:
+- Sequential integer suffixes in filenames
+- Identical pixel dimensions across all images
+- EXIF timestamps within 10 minutes of each other
+
+Batches are stored in `bth_image_tbl`.
+
+**Step 3 — OCR** (`POST /process/ocr`)  
+GPU-accelerated EasyOCR (CUDA 12.5, RTX 3060) with automatic CPU fallback.  
+Extracts text blocks with bounding boxes and confidence scores.  
+Output stored in TOON format (~40% fewer tokens than raw JSON, optimised for LLM consumption).  
+Batches with fewer than 20 characters of text are flagged `no_text`.
+
+**Step 4 — Identify Platform** (`POST /process/identify-platform`)  
+Keyword-based weighted scorer.  
+Recognises 13 platforms: Instagram, Twitter/X, Reddit, LinkedIn, YouTube, Discord, Telegram, WhatsApp, Substack, Medium, Pinterest, Web, Unknown.  
+Returns top 2 platforms when scores are within 3 points of each other.  
+Minimum threshold of 5 points required to assign a platform.
+
+**Step 5 — Generate Text** (`POST /process/generate-text`)  
+Calls Groq API (Llama 4 Scout 17B) with a platform-aware prompt.  
+Produces: title, gist, author, and a cleaned-up Markdown body.  
+Writes `.md` files to `backend/archive/` using slug-based filenames (`<slug>_<YYYYMMDD>.md`).  
+Collision-safe: appends a counter when a filename already exists.
+
+#### Browse & Management
+
+- **List batches** (`GET /api/batches`) — full metadata, newest first
+- **Get note** (`GET /api/batches/{id}/md`) — raw Markdown content
+- **Reclassify** (`POST /api/batches/{id}/reclassify`) — re-run keyword classifier on existing OCR
+- **Manual platform override** (`POST /api/batches/{id}/reclassify/manual`) — user picks platform from a checklist
+- **Reclassify all** (`POST /api/batches/reclassify-all`) — bulk re-run on every batch
+- **Retitle** (`POST /api/batches/{id}/retitle`) — LLM regenerates title and gist without touching the Markdown body
+- **Regenerate** (`POST /api/batches/{id}/regenerate`) — full LLM rerun, writes a new `.md` file
+- **Merge batches** (`POST /api/batches/merge`) — combines two or more batches; blocked if images span different calendar dates
+- **Classification audit log** — every platform change (auto or manual) recorded in `classification_feedback` table
+
+#### Data & Storage
+
+- SQLite database with three tables: `img_tbl`, `bth_image_tbl`, `classification_feedback`
+- Markdown archive at `backend/archive/` — human-readable alongside the database
+- Images served directly from `backend/inbox/` via `/inbox-files/`
+- Images displayed in a modal viewer (one at a time, keyboard ← → navigation, `1 / N` counter)
+
+#### Cleanup
+
+- Dry-run orphan scan before any deletion
+- Detects DB records whose inbox files have been moved or deleted
+- Removes matching rows from both `img_tbl` and `bth_image_tbl`
+
+#### Infrastructure
+
+- FastAPI server with lifespan management and CORS
+- `GET /health` endpoint
+- `GROQ_API_KEY` validated at startup — server refuses to start without it
+- Environment-variable driven configuration (see `docs/setup.md`)
+
+---
+
+### Known Limitations
+
+These are tracked for future releases and do not block v1.0 usage.
+
+| Area | Limitation |
+|---|---|
+| Search | No full-text search — all batches load at once; browser filter is client-side only |
+| Pipeline UX | No "Run All" button — each of the 5 steps requires a separate click |
+| Retitle | Repeated retitles accumulate extra headers in the `.md` file |
+| Cleanup | Does not detect orphaned `.md` files in `archive/` that have no DB record |
+| Security | No XSS sanitisation on Markdown rendering; no upload size cap; no LLM prompt-injection guards |
+| Pagination | Suitable for hundreds of batches; may slow above ~10,000 |
+| Portability | Windows absolute paths stored in DB (relocating the install requires a path fixup) |
+| OCR thread safety | EasyOCR reader is a process-wide global — concurrent requests may race |
+
+---
+
+### Planned for Next Release
+
+- Full-text search via SQLite FTS5 (`GET /search?q=`)
+- "Run All" one-click pipeline button
+- Pagination for large archives
+- Color-palette classifier for low-text batches (memes, photos)
+- XSS hardening (DOMPurify or CSP headers)
+- Folder bulk-import CLI (`backend/ingest.py`)
+- Delete confirmation dialogs on Cleanup and Browse pages
+
+---
+
+### Tech Stack
+
+| Layer | Technology |
+|---|---|
+| OCR | EasyOCR — GPU (CUDA 12.5) with CPU fallback |
+| LLM | Groq API — Llama 4 Scout 17B |
+| API server | Python 3.10, FastAPI |
+| Frontend | Vanilla HTML / CSS / JS, served by FastAPI |
+| Database | SQLite (FTS5 planned) |
+| Hardware | Windows 11, NVIDIA RTX 3060 6 GB |
+
+---
+
+[1.0.0]: https://github.com/svnsl/capio/releases/tag/v1.0.0
