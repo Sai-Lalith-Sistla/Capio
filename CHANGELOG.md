@@ -5,7 +5,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [1.0.0] — 2026-05-27
+## [1.1.0] — 2026-05-25
+
+### Fixed
+
+- **Regenerate — author not returned** (`backend/api.py`): The `POST /api/batches/{id}/regenerate` endpoint was omitting `author` from its JSON response. The Browse page could not update the author cell after a regenerate without a page reload.
+- **Regenerate — author cell not refreshed** (`backend/static/browse.html`): The author `<td>` had no `id`, so the JavaScript update after regenerate silently skipped it. Added `id="author-${batch_id}"` and wired up the live DOM update — author now reflects the new value immediately after regenerate completes.
+
+### Changed
+
+- **README**: Added star prompt to encourage community interest.
+
+---
+
+## [1.0.0] — 2026-05-25
 
 ### Summary
 
@@ -137,4 +150,5 @@ These are tracked for future releases and do not block v1.0 usage.
 
 ---
 
+[1.1.0]: https://github.com/svnsl/capio/releases/tag/v1.1.0
 [1.0.0]: https://github.com/svnsl/capio/releases/tag/v1.0.0
