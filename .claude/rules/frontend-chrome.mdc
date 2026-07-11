@@ -1,0 +1,22 @@
+---
+description: Page chrome spec, layout rules, and mobile breakpoints
+---
+
+## Header (all inner pages)
+Single-tier, 56px height: `Capio` logo (links to `/`) · `/` separator · page name · `← Back` ghost button (right).
+Home page: single-tier with logo + tagline only — no back button.
+
+## No framework
+Vanilla HTML/CSS/JS only. No React, Vue, Svelte, etc.
+All pages must work on Android browser over local WiFi.
+
+## Mobile breakpoint: < 640px
+- **Process page**: rows reflow into card stack — badge · name/desc · Run button (row 1), status pill (row 2)
+- **Browse page**: rows reflow into cards; action buttons move into the detail strip; `line-clamp` removed (full text shown)
+- **Loci page**: recommendation cards stack vertically; side-by-side compare modal stacks vertically
+
+## Text overflow
+Table cells: `-webkit-line-clamp: 3` (title, gist, author). Removed on mobile cards.
+
+## Modals
+Smart Merge modal: z-index 200. Compare modal (inside Smart Merge): z-index 300.

@@ -1,0 +1,29 @@
+---
+description: Documentation sync — always update build docs when code changes
+---
+
+## DB schema changes → schema.md
+
+Any time you add, remove, or modify a column in `bth_image_tbl`, `img_tbl`, `received_files`, or any other table:
+- Update the column table in `project-context/2.build/schema.md`
+- Update the status flow diagram if the column participates in a state transition
+- Add a useful query if the column is commonly queried
+
+This includes `ALTER TABLE` migrations added to `db.init_db()`.
+
+## New or modified endpoints → api.md
+
+Any time you add, remove, or modify an endpoint in `backend/api.py`:
+- Update or add the endpoint entry in `project-context/2.build/api.md`
+- Update request/response examples if the shape changed
+- Update the `deprioritized`, `last_viewed_at`, or other field examples in response bodies if new fields were added
+
+## Pipeline step changes → pipeline.md
+
+Any time a pipeline step endpoint path, transport (POST vs SSE), or behaviour changes:
+- Update the steps table in `project-context/2.build/pipeline.md`
+- Update the relevant step section if the algorithm changed
+
+## Rule of thumb
+
+If you touched a `.py` file and the change is visible at the API or DB level, at least one doc in `project-context/2.build/` needs updating. Do not report implementation complete until docs are in sync.

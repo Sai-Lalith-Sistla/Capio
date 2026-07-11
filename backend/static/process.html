@@ -146,7 +146,18 @@
       font-size: 11px; font-weight: 700; white-space: nowrap;
     }
     .plat.instagram { background: #fce7f3; color: #9d174d; }
+    .plat.twitter   { background: #e0f2fe; color: #0369a1; }
+    .plat.reddit    { background: #ffedd5; color: #9a3412; }
     .plat.linkedin  { background: #dbeafe; color: #1e40af; }
+    .plat.youtube   { background: #fee2e2; color: #991b1b; }
+    .plat.discord   { background: #ede9fe; color: #5b21b6; }
+    .plat.telegram  { background: #cffafe; color: #155e75; }
+    .plat.whatsapp  { background: #dcfce7; color: #166534; }
+    .plat.substack  { background: #fef9c3; color: #854d0e; }
+    .plat.medium    { background: #f1f5f9; color: #334155; }
+    .plat.pinterest { background: #ffe4e6; color: #9f1239; }
+    .plat.email     { background: #f0fdfa; color: #134e4a; }
+    .plat.resume    { background: #e0e7ff; color: #3730a3; }
     .plat.web       { background: #f0fdf4; color: #166534; }
     .plat.unknown   { background: #f3f4f6; color: #6b7280; }
 
@@ -183,12 +194,48 @@
     }
     .btn-dismiss:hover { border-color: #94a3b8; }
 
+    /* ── Run All bar ─────────────────────────────────────────────── */
+    .run-all-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .btn-run-all {
+      margin-left: auto;
+      padding: 8px 18px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-run-all:hover:not(:disabled) { background: #4338ca; }
+    .btn-run-all:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .run-all-status {
+      font-size: 13px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+    .run-all-status.running  { color: #3b82f6; }
+    .run-all-status.halted   { color: #dc2626; font-weight: 600; }
+    .run-all-status.complete { color: #059669; font-weight: 600; }
+
     @media (max-width: 640px) {
       /* Flatten table into block flow */
       table, tbody { display: block; }
       thead { display: none; }
 
-      /* Each step becomes a 3-col × 2-row grid card */
+      /* Each step becomes a 3-col x 2-row grid card */
       tr.step-row {
         display: grid;
         grid-template-columns: 36px 1fr auto;
@@ -201,7 +248,7 @@
       tr.step-row.has-detail { border-bottom: none; }
       tr.step-row td { padding: 0; vertical-align: unset; }
 
-      /* Col 1: badge — spans both rows */
+      /* Col 1: badge -- spans both rows */
       td.step-num {
         grid-column: 1; grid-row: 1 / 3;
         display: flex; align-items: flex-start;
@@ -219,9 +266,10 @@
 
       /* Detail rows */
       tr.detail-row.visible { display: block; }
-      td.detail-cell { padding: 0 16px 16px; }
+      td.detail-cell { display: block; width: 100%; box-sizing: border-box; padding: 0 16px 16px; }
+      .info-item { flex-wrap: wrap; }
 
-      /* Keep description visible — it fits in the new layout */
+      /* Keep description visible -- it fits in the new layout */
       .step-desc { display: block; }
     }
   </style>
@@ -233,11 +281,16 @@
     <a class="logo" href="/">Capio</a>
     <span class="header-sep">/</span>
     <span class="page-name">Process</span>
-    <a class="btn-back" href="/">← Back</a>
+    <a class="btn-back" href="/">&larr; Back</a>
   </div>
 </header>
 
 <main>
+  <div class="run-all-bar">
+    <span id="runAllStatus" class="run-all-status"></span>
+    <button id="btnRunAll" class="btn-run-all" onclick="runAll()">&#9654;&nbsp;Run all</button>
+  </div>
+
   <div class="card">
     <table>
       <thead>
@@ -256,47 +309,52 @@
 <script>
   const STEPS = [
     {
-      id: 1, hasInfo: false,
+      id: 1, stream: false, hasInfo: false,
       name: 'Enter image detail',
       desc: 'Scan the inbox folder and register new images in the database',
       endpoint: '/process/scan-inbox',
       resultFn: d => `${d.added} added, ${d.already_registered} already registered`,
     },
     {
-      id: 2, hasInfo: false,
+      id: 2, stream: false, hasInfo: false,
       name: 'Batching classifier',
       desc: 'Detect continuous screenshots and group them with a shared batch ID',
       endpoint: '/process/batch-classify',
       resultFn: d => `${d.batches_created} batches, ${d.images_grouped} images grouped`,
     },
     {
-      id: 3, hasInfo: true,
+      id: 3, stream: true, hasInfo: true,
+      streamEndpoint: '/process/ocr/stream',
       name: 'EasyOCR Run',
       desc: 'Extract text from each image, save JSON and TOON per batch',
-      endpoint: '/process/ocr',
       resultFn: d => {
-        let s = `${d.batches_processed} batches processed`;
-        if (d.no_text_count) s += `, ${d.no_text_count} no text`;
+        let s = `${d.processed} batch${d.processed !== 1 ? 'es' : ''} processed`;
+        if (d.no_text) s += `, ${d.no_text} no text`;
+        if (d.errors)  s += `, ${d.errors} failed`;
         return s;
       },
     },
     {
-      id: 4, hasInfo: true,
+      id: 4, stream: false, hasInfo: true,
       name: 'Identify platform',
       desc: 'Classify each batch as Instagram, LinkedIn, web, or unknown',
       endpoint: '/process/identify-platform',
       resultFn: d => `${d.classified} batches classified`,
     },
     {
-      id: 5, hasInfo: true,
+      id: 5, stream: true, hasInfo: true,
+      streamEndpoint: '/process/generate-text/stream',
       name: 'Generate processed text',
       desc: 'Send merged text to LLM, remove noise, save as Markdown notes',
-      endpoint: '/process/generate-text',
-      resultFn: d => `${d.processed} notes created`,
+      resultFn: d => {
+        let s = `${d.processed} note${d.processed !== 1 ? 's' : ''} created`;
+        if (d.errors) s += `, ${d.errors} failed`;
+        return s;
+      },
     },
   ];
 
-  const PLAT_ICON = { instagram: '📷', linkedin: '💼', web: '🌐', unknown: '❓' };
+  const PLAT_ICON = { instagram: '📷', twitter: '🐦', reddit: '🤖', linkedin: '💼', youtube: '▶️', discord: '💬', telegram: '✈️', whatsapp: '💚', substack: '📧', medium: '📝', pinterest: '📌', email: '✉️', resume: '📄', web: '🌐', unknown: '❓' };
 
   function platBadges(platforms) {
     if (!Array.isArray(platforms)) {
@@ -323,7 +381,6 @@
       <td><span class="status-pill idle" id="status-${step.id}">—</span></td>`;
     tbody.appendChild(tr);
 
-    // Detail row (used for both success info and errors)
     const dtr = document.createElement('tr');
     dtr.className = 'detail-row';
     dtr.id = `detail-row-${step.id}`;
@@ -331,17 +388,27 @@
     tbody.appendChild(dtr);
   });
 
-  // ── Run a step ────────────────────────────────────────────────────────────
+  // ── Routing ───────────────────────────────────────────────────────────────
+
+  let runAllActive = false;
 
   async function runStep(stepId) {
     const step = STEPS.find(s => s.id === stepId);
-    const btn  = document.getElementById(`btn-${stepId}`);
-    const pill = document.getElementById(`status-${stepId}`);
+    return step.stream ? runStepSSE(step) : runStepRegular(step);
+  }
 
-    hideDetail(stepId);
+  // ── Regular (non-streaming) steps ─────────────────────────────────────────
+
+  async function runStepRegular(step) {
+    const btn  = document.getElementById(`btn-${step.id}`);
+    const pill = document.getElementById(`status-${step.id}`);
+
+    hideDetail(step.id);
     btn.disabled = true;
     pill.className = 'status-pill running';
-    pill.innerHTML = '<span class="spinner"></span>Running…';
+    pill.innerHTML = '<span class="spinner"></span>Running&hellip;';
+
+    let stepSuccess = false;
 
     try {
       const res  = await fetch(step.endpoint, { method: 'POST' });
@@ -351,19 +418,182 @@
         pill.className = 'status-pill done';
         pill.textContent = '✓ ' + step.resultFn(data);
         btn.textContent = 'Re-run';
-        if (step.hasInfo) showInfo(stepId, data);
+        if (step.hasInfo) showInfo(step.id, data);
+        stepSuccess = true;
       } else {
         pill.className = 'status-pill error';
         pill.textContent = '✗ Failed';
-        showError(stepId, data.detail);
+        showError(step.id, data.detail);
       }
     } catch (err) {
       pill.className = 'status-pill error';
       pill.textContent = '✗ Failed';
-      showError(stepId, { error: 'internal', message: err.message || 'Could not reach server.' });
+      showError(step.id, { error: 'internal', message: err.message || 'Could not reach server.' });
     }
 
-    btn.disabled = false;
+    if (!runAllActive) btn.disabled = false;
+    return stepSuccess;
+  }
+
+  // ── SSE streaming steps (3 and 5) ─────────────────────────────────────────
+
+  async function runStepSSE(step) {
+    const btn  = document.getElementById(`btn-${step.id}`);
+    const pill = document.getElementById(`status-${step.id}`);
+
+    hideDetail(step.id);
+    btn.disabled = true;
+    pill.className = 'status-pill running';
+    pill.innerHTML = '<span class="spinner"></span>Starting&hellip;';
+    showLiveFeed(step.id);
+
+    let stepSuccess = false;
+
+    try {
+      const response = await fetch(step.streamEndpoint);
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        pill.className = 'status-pill error';
+        pill.textContent = '✗ Failed';
+        showError(step.id, data.detail || { error: 'internal', message: 'Server error before stream started.' });
+        if (!runAllActive) btn.disabled = false;
+        return false;
+      }
+
+      const reader  = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let doneData = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        // SSE events are separated by double newline
+        const parts = buffer.split('\n\n');
+        buffer = parts.pop();
+
+        for (const part of parts) {
+          const line = part.trim();
+          if (!line.startsWith('data: ')) continue;
+          let event;
+          try { event = JSON.parse(line.slice(6)); } catch { continue; }
+
+          if (event.type === 'error') {
+            pill.className = 'status-pill error';
+            pill.textContent = '✗ Failed';
+            showError(step.id, event);
+            if (!runAllActive) btn.disabled = false;
+            return false;
+          }
+          if (event.type === 'progress') {
+            pill.innerHTML = `<span class="spinner"></span>${event.n}&thinsp;/&thinsp;${event.total}`;
+            liveFeedProgress(step.id, event);
+          }
+          if (event.type === 'batch') {
+            liveFeedBatch(step.id, event);
+          }
+          if (event.type === 'done') {
+            doneData = event;
+          }
+        }
+      }
+
+      if (doneData) {
+        const hasErrors = (doneData.errors ?? 0) > 0;
+        pill.className = 'status-pill ' + (hasErrors ? 'error' : 'done');
+        pill.textContent = (hasErrors ? '✗ ' : '✓ ') + step.resultFn(doneData);
+        btn.textContent = 'Re-run';
+        liveFeedFinalize(step.id, doneData);
+        stepSuccess = !hasErrors;
+      }
+    } catch (err) {
+      pill.className = 'status-pill error';
+      pill.textContent = '✗ Failed';
+      showError(step.id, { error: 'internal', message: err.message || 'Could not reach server.' });
+    }
+
+    if (!runAllActive) btn.disabled = false;
+    return stepSuccess;
+  }
+
+  // ── Live feed helpers ─────────────────────────────────────────────────────
+
+  function showLiveFeed(stepId) {
+    _showDetail(stepId, 'info', `
+      <div class="detail-header">
+        <span class="detail-icon" id="live-icon-${stepId}"><span class="spinner"></span></span>
+        <span id="live-header-${stepId}">Preparing&hellip;</span>
+      </div>
+      <div class="detail-body">
+        <div class="info-list" id="live-list-${stepId}" style="max-height:260px;overflow-y:auto"></div>
+      </div>`);
+  }
+
+  function liveFeedProgress(stepId, event) {
+    const header = document.getElementById(`live-header-${stepId}`);
+    if (header) header.textContent = `Processing ${event.n} of ${event.total}…`;
+
+    const list = document.getElementById(`live-list-${stepId}`);
+    if (!list) return;
+    const row = document.createElement('div');
+    row.className = 'info-item';
+    row.id = `live-row-${event.batch_id}`;
+    row.innerHTML = `
+      <span class="mono">${event.batch_id}</span>
+      <span class="spinner" style="flex-shrink:0"></span>
+      <span class="muted">processing…</span>`;
+    list.appendChild(row);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function liveFeedBatch(stepId, event) {
+    const row = document.getElementById(`live-row-${event.batch_id}`);
+    if (!row) return;
+
+    if (event.status === 'error') {
+      row.innerHTML = `
+        <span class="mono">${event.batch_id}</span>
+        <span style="color:#dc2626;font-size:12px;flex:1;min-width:0;word-break:break-word">✗ ${event.error}</span>`;
+      return;
+    }
+
+    if (stepId === 3) {
+      row.innerHTML = `
+        <span class="mono">${event.batch_id}</span>
+        <span class="muted">${event.image_count} image${event.image_count !== 1 ? 's' : ''}</span>
+        <span class="spacer"></span>
+        ${event.no_text
+          ? '<span style="font-size:11px;color:#94a3b8;font-style:italic">no text</span>'
+          : `<span class="muted">${event.char_count.toLocaleString()} chars</span>`}`;
+    } else if (stepId === 5) {
+      row.innerHTML = `
+        <span class="mono">${event.batch_id}</span>
+        ${platBadges(event.platform)}
+        <span class="spacer"></span>
+        <span style="font-size:12px;color:#1e293b;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${event.title}</span>`;
+    }
+  }
+
+  function liveFeedFinalize(stepId, doneData) {
+    const hasErrors = (doneData.errors ?? 0) > 0;
+    const icon  = document.getElementById(`live-icon-${stepId}`);
+    const hdr   = document.getElementById(`live-header-${stepId}`);
+    const panel = document.getElementById(`detail-panel-${stepId}`);
+    if (icon)  icon.textContent = hasErrors ? '⚠️' : '✓';
+    if (panel) panel.className  = `detail-panel type-${hasErrors ? 'warning' : 'info'}`;
+    if (hdr) {
+      if (stepId === 3) {
+        let t = `${doneData.processed} batch${doneData.processed !== 1 ? 'es' : ''} processed`;
+        if (doneData.no_text) t += ` · ${doneData.no_text} no text`;
+        if (hasErrors)        t += ` · ${doneData.errors} failed`;
+        hdr.textContent = t;
+      } else {
+        let t = `${doneData.processed} note${doneData.processed !== 1 ? 's' : ''} saved`;
+        if (hasErrors) t += ` · ${doneData.errors} failed`;
+        hdr.textContent = t;
+      }
+    }
   }
 
   // ── Shared show/hide ──────────────────────────────────────────────────────
@@ -383,79 +613,26 @@
     detRow.classList.add('visible');
   }
 
-  // ── Success info panels (steps 3, 4, 5) ──────────────────────────────────
+  // ── Success info panel (step 4 only -- steps 3/5 use live feed) ──────────
 
   function showInfo(stepId, data) {
-    let body = '';
-
-    if (stepId === 3 && data.summary?.length) {
-      const totalImages = data.summary.reduce((s, b) => s + b.image_count, 0);
-      const totalChars  = data.summary.reduce((s, b) => s + b.char_count,  0);
-      const noTextLine  = data.no_text_count
-        ? `&nbsp;·&nbsp; <span style="color:#94a3b8">${data.no_text_count} skipped (no text)</span>`
-        : '';
-      body = `
-        <div class="detail-header">
-          <span class="detail-icon">✓</span>
-          <span>${data.batches_processed} batch${data.batches_processed !== 1 ? 'es' : ''}
-            &nbsp;·&nbsp; ${totalImages} images
-            &nbsp;·&nbsp; ${totalChars.toLocaleString()} chars extracted${noTextLine}</span>
+    if (stepId !== 4 || !data.results?.length) return;
+    _showDetail(stepId, 'info', `
+      <div class="detail-header">
+        <span class="detail-icon">✓</span>
+        <span>${data.classified} batch${data.classified !== 1 ? 'es' : ''} classified</span>
+      </div>
+      <div class="detail-body">
+        <div class="info-list">
+          ${data.results.map(r => `
+            <div class="info-item">
+              <span class="mono">${r.batch_id}</span>
+              <span class="muted">${r.image_count} image${r.image_count !== 1 ? 's' : ''}</span>
+              <span class="spacer"></span>
+              ${platBadges(r.platform)}
+            </div>`).join('')}
         </div>
-        <div class="detail-body">
-          <div class="info-list">
-            ${data.summary.map(b => `
-              <div class="info-item">
-                <span class="mono">${b.batch_id}</span>
-                <span class="muted">${b.image_count} image${b.image_count !== 1 ? 's' : ''}</span>
-                <span class="spacer"></span>
-                ${b.no_text
-                  ? '<span style="font-size:11px;color:#94a3b8;font-style:italic">no text</span>'
-                  : `<span class="muted">${b.char_count.toLocaleString()} chars</span>`}
-              </div>`).join('')}
-          </div>
-        </div>`;
-    }
-
-    else if (stepId === 4 && data.results?.length) {
-      body = `
-        <div class="detail-header">
-          <span class="detail-icon">✓</span>
-          <span>${data.classified} batch${data.classified !== 1 ? 'es' : ''} classified</span>
-        </div>
-        <div class="detail-body">
-          <div class="info-list">
-            ${data.results.map(r => `
-              <div class="info-item">
-                <span class="mono">${r.batch_id}</span>
-                <span class="muted">${r.image_count} image${r.image_count !== 1 ? 's' : ''}</span>
-                <span class="spacer"></span>
-                ${platBadges(r.platform)}
-              </div>`).join('')}
-          </div>
-        </div>`;
-    }
-
-    else if (stepId === 5 && data.notes?.length) {
-      body = `
-        <div class="detail-header">
-          <span class="detail-icon">✓</span>
-          <span>${data.processed} note${data.processed !== 1 ? 's' : ''} saved to archive</span>
-        </div>
-        <div class="detail-body">
-          <div class="info-list">
-            ${data.notes.map(n => `
-              <div class="note-item">
-                <div class="note-title">${n.title}</div>
-                <div class="note-meta">
-                  ${platBadges(n.platform)}
-                  <span class="note-gist">${n.gist}</span>
-                </div>
-              </div>`).join('')}
-          </div>
-        </div>`;
-    }
-
-    if (body) _showDetail(stepId, 'info', body);
+      </div>`);
   }
 
   // ── Error panels ──────────────────────────────────────────────────────────
@@ -483,11 +660,51 @@
     }
 
     body += `<div class="detail-actions">`;
-    if (isFileMissing) body += `<a class="btn-cleanup" href="/cleanup">→ Go to Clean Up</a>`;
-    body += `<button class="btn-dismiss" onclick="hideDetail(${stepId})">Dismiss</button>
-    </div>`;
+    if (isFileMissing) body += `<a class="btn-cleanup" href="/cleanup">&rarr; Go to Clean Up</a>`;
+    body += `<button class="btn-dismiss" onclick="hideDetail(${stepId})">Dismiss</button></div>`;
 
     _showDetail(stepId, type, body);
+  }
+
+  // ── Run All ───────────────────────────────────────────────────────────────
+
+  async function runAll() {
+    if (runAllActive) return;
+    runAllActive = true;
+
+    const btnRunAll = document.getElementById('btnRunAll');
+    const statusEl  = document.getElementById('runAllStatus');
+
+    btnRunAll.disabled = true;
+    btnRunAll.innerHTML = '<span class="spinner"></span>Running&hellip;';
+    statusEl.className  = 'run-all-status running';
+    statusEl.textContent = '';
+
+    STEPS.forEach(s => { document.getElementById(`btn-${s.id}`).disabled = true; });
+
+    let stoppedAt = null;
+
+    for (const step of STEPS) {
+      statusEl.textContent = `Step ${step.id} of ${STEPS.length}…`;
+      const ok = await runStep(step.id);
+      if (!ok) {
+        stoppedAt = step.id;
+        break;
+      }
+    }
+
+    STEPS.forEach(s => { document.getElementById(`btn-${s.id}`).disabled = false; });
+    btnRunAll.disabled = false;
+    btnRunAll.textContent = '▶ Run all';
+    runAllActive = false;
+
+    if (stoppedAt !== null) {
+      statusEl.className   = 'run-all-status halted';
+      statusEl.textContent = `Stopped at step ${stoppedAt} — see error below ↓`;
+    } else {
+      statusEl.className   = 'run-all-status complete';
+      statusEl.textContent = `All ${STEPS.length} steps completed ✓`;
+    }
   }
 </script>
 </body>

@@ -1,0 +1,19 @@
+---
+description: Technology choices and rationale — do not substitute without discussion
+---
+
+| Layer | Choice | Rationale |
+|---|---|---|
+| OCR | EasyOCR (GPU) | Better than alternatives on messy/low-contrast screenshots |
+| GPU | RTX 3060, CUDA 12.5 | GPU-accelerated OCR via PyTorch cu124 |
+| API server | FastAPI + uvicorn | Async, type-safe, serves static files |
+| Database | SQLite FTS5 | Full-text search, zero-config, single file |
+| LLM | Groq (llama-3.x) | Fast inference, free tier, structured extraction |
+| Frontend | Vanilla HTML/CSS/JS | Works on Android browser, no build step needed |
+| Output format | TOON | ~40% fewer tokens than JSON, LLM-optimised |
+| Archive | Markdown files | Human-readable alongside DB |
+| Similarity | Jaccard (two-stage) | Lightweight, no ML deps, interpretable thresholds |
+
+## Python environment
+- Python 3.10
+- PyTorch index: `https://download.pytorch.org/whl/cu124`

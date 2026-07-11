@@ -1,0 +1,22 @@
+---
+description: Target architecture — file layout and network topology
+---
+
+## Network
+Local-network-first. Phone + laptop on same WiFi. Server IP is the only variable when moving to cloud.
+
+## File layout
+- `backend/api.py` — FastAPI app, all endpoints
+- `backend/db.py` — SQLite schema init (called once at startup via lifespan hook, never at import)
+- `backend/static/` — HTML/CSS/JS frontend
+- `backend/inbox/` — screenshot drop zone
+- `backend/archive/` — output Markdown notes (`<slug>_<YYYYMMDD>_<hex6>.md`)
+- `_extract_content/` — standalone CLI + MCP server (separate from backend)
+
+## Database
+SQLite with FTS5 virtual table. Two main tables:
+- `img_tbl` — individual images
+- `bth_image_tbl` — batches (FTS5 virtual table; cascades via trigger on delete)
+
+## Storage rule
+Paths stored in DB must be **relative to INBOX root**, not absolute Windows paths.

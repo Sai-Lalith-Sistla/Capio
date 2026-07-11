@@ -29,6 +29,7 @@ backend/uploads/
 # Generated Markdown notes produced by the pipeline
 backend/archive/
 .playwright-mcp/
+/*.png
 
 # ── Claude Code ───────────────────────────────────────────────────────────────
 # settings.json is shared project config — keep it

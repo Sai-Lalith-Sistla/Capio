@@ -5,6 +5,15 @@ from typing import Callable
 MIN_SCORE = 5
 MULTI_LABEL_GAP = 3
 
+# Native-app platforms that cannot share a screen with each other.
+# Multi-label is suppressed when both candidates are in this set.
+# Non-exclusive platforms (email, web, resume) can co-occur with anything.
+EXCLUSIVE_APPS = {
+    "instagram", "twitter", "reddit", "youtube",
+    "discord", "telegram", "whatsapp",
+    "substack", "medium", "pinterest",
+}
+
 Signal = Callable[[str], int]
 
 
@@ -38,11 +47,13 @@ PLATFORM_SIGNALS: dict[str, list[Signal]] = {
         _kw("stories", 2),
         _kw("highlights", 2),
         _kw("close friends", 2),
-        _kw("add a comment", 2),
         _kw("explore page", 2),
         _kw("see translation", 3),      # foreign-language posts
         _kw("suggested for you", 3),    # feed card prompt
-        _kw("from create mode", 4),     # Instagram text/create-mode posts
+        _kw("from create mode", 5),     # Instagram text/create-mode posts — exclusive UI
+        _kw("followed by", 2),          # "Followed by X and 87.5K others" — profile chrome
+        _kw("instagam", 5),             # OCR typo of "Instagram" — exclusive enough for full threshold
+        _kw("add a comment", 1),        # weak tiebreaker — appears on other platforms too
         _kw("send message", 1),         # DM button on profiles
         _kw("follow", 1),
         _kw("like", 1),
@@ -63,7 +74,7 @@ PLATFORM_SIGNALS: dict[str, list[Signal]] = {
     ],
     "reddit": [
         _rx(r'r/\w+', 5),              # subreddit name — very strong
-        _rx(r'r[Il][a-z]\w{3,}', 4),  # OCR misread of r/ where slash → I or l
+        _rx(r'r[Il][a-z]\w{3,}', 3),  # OCR misread of r/ where slash → I or l (weight 3 to reduce FP on common words)
         _rx(r'u/\w+', 5),             # username prefix — very strong
         _kw("reddit", 4),
         _kw("reddit.com", 4),
@@ -75,6 +86,7 @@ PLATFORM_SIGNALS: dict[str, list[Signal]] = {
         _kw("redditor", 2),
         _kw("join the conversation", 2),   # Reddit community CTA
         _kw("people are here", 2),         # live user count in community header
+        _kw("sending this post to someone", 5),  # Reddit share CTA — very distinctive
         _rx(r'\bama\b', 2),
         _rx(r'\btil\b', 2),
         _kw("award", 1),
@@ -85,7 +97,7 @@ PLATFORM_SIGNALS: dict[str, list[Signal]] = {
     "linkedin": [
         _kw("linkedin", 4),
         _kw("linkedin.com", 4),
-        _kw("connections", 2),
+        _kw("connections", 1),
         _kw("open to work", 2),
         _kw("we are hiring", 2),         # job post opener — avoids body-text "hiring managers"
         _kw("endorsement", 2),
@@ -95,12 +107,17 @@ PLATFORM_SIGNALS: dict[str, list[Signal]] = {
         _kw("about the job", 3),             # job posting section header
         _kw("repost", 3),                    # LinkedIn-only action button
         _kw("likes this", 2),                # activity feed: "X likes this"
-        _kw("follow", 2),                    # appears right after connection degree
+        _rx(r'\bfollow(?:ing)?\b(?!-)', 2),  # excludes "follow-up"
         _kw("my network", 2),               # LinkedIn bottom nav tab
         _kw("like", 1),                      # reaction button on posts
         _kw("reply", 1),                     # comment reply
         _kw("notifications", 1),             # LinkedIn bottom nav tab
         _rx(r'\b[123](?:st|nd|rd)\+?', 3),  # connection degree — upgraded, matches "3rd+"
+        _kw("like\ncomment\nshare\nsend", 5),  # LinkedIn action bar — exact multi-line sequence
+        _kw("applicants", 2),                  # job listings: "N applicants"
+        _kw("talent acquisition", 3),          # LinkedIn-specific role title
+        _rx(r'\b[1li]st\b', 2),               # OCR-robust "1st" connection degree (misread as Ist/lst)
+        _kw("hiring", 1),                      # job posts: "Hiring X Engineers"
         _kw("connect", 1),
         _kw("network", 1),
         _kw("message", 1),
@@ -139,7 +156,7 @@ PLATFORM_SIGNALS: dict[str, list[Signal]] = {
     "telegram": [
         _rx(r't\.me/\w+', 5),   # t.me/channel_name link
         _kw("telegram", 4),
-        _kw("pinned message", 2),
+        _kw("pinned message", 4),  # Telegram-exclusive, was underweighted
         _kw("forwarded from", 2),
         _kw("channel members", 2),
         _kw("channel", 1),
@@ -188,6 +205,55 @@ PLATFORM_SIGNALS: dict[str, list[Signal]] = {
         _kw("board", 1),
         _kw("ideas", 1),
     ],
+    "resume": [
+        _kw("curriculum vitae", 5),                    # definitive CV label — alone meets threshold
+        _rx(r'references available upon request', 5),  # classic resume closer
+        _kw("work experience", 4),                     # standard section header
+        _kw("professional experience", 4),             # alternate section header
+        _kw("career objective", 3),
+        _kw("professional summary", 3),
+        _kw("core competencies", 3),
+        _kw("gpa", 3),
+        _kw("resume", 2),
+        _kw("certifications", 2),
+        _kw("references", 1),
+    ],
+    "email": [
+        # ── email headers ─────────────────────────────────────────────
+        _rx(r'from:\s*\S+@\S+', 5),           # "From: user@domain"
+        _rx(r'to:\s*\S+@\S+', 4),             # "To: user@domain"
+        _rx(r'subject:\s*\S', 3),             # "Subject: ..." line
+        _rx(r'\b[\w.]+@[\w.-]+\.[a-z]{2,}', 2),  # any visible email address
+        # ── footer boilerplate ────────────────────────────────────────
+        _kw("click here to unsubscribe", 5),  # very strong footer signal
+        _kw("you received this email", 4),
+        _kw("this email was sent", 4),
+        _kw("view in browser", 4),            # newsletter chrome
+        _kw("unsubscribe", 3),
+        _kw("manage preferences", 3),
+        _kw("update your preferences", 3),
+        _kw("confidentiality notice", 3),     # corporate disclaimer
+        _kw("privacy policy", 2),
+        # ── mobile signatures ─────────────────────────────────────────
+        _kw("sent from my iphone", 4),
+        _kw("sent from my android", 4),
+        _kw("get outlook for", 4),            # Outlook mobile footer
+        # ── email conventions ─────────────────────────────────────────
+        _kw("best regards", 3),
+        _kw("kind regards", 3),
+        _kw("dear ", 2),                      # formal opener — trailing space avoids "dearest"
+        _kw("inbox", 2),
+        _kw("compose", 2),
+        # ── client names ──────────────────────────────────────────────
+        _kw("gmail", 2),
+        _kw("outlook", 2),
+        _kw("apple mail", 3),
+        _kw("yahoo mail", 3),
+        _kw("protonmail", 3),
+        # ── generic actions ───────────────────────────────────────────
+        _kw("reply", 1),
+        _kw("forward", 1),
+    ],
 }
 
 
@@ -196,7 +262,10 @@ def classify_platform(text: str) -> str:
 
     Threshold: MIN_SCORE (5) — platforms below this are ignored.
     Multi-label: top-2 are both returned when their scores differ by less than
-    MULTI_LABEL_GAP (3), indicating genuine ambiguity.
+    MULTI_LABEL_GAP (3) AND at least one is not a native-app platform — two
+    exclusive apps (e.g. instagram + medium) can never share a screen, so the
+    higher scorer wins outright. Non-exclusive platforms (email, web, resume)
+    can co-occur with anything.
     Falls back to ["unknown"] when nothing clears the threshold.
     """
     lower = text.lower()
@@ -213,8 +282,10 @@ def classify_platform(text: str) -> str:
     top_platform, top_score = ranked[0]
 
     if len(ranked) >= 2:
-        _, second_score = ranked[1]
+        second_platform, second_score = ranked[1]
         if top_score - second_score < MULTI_LABEL_GAP:
-            return json.dumps([p for p, _ in ranked[:2]])
+            both_exclusive = top_platform in EXCLUSIVE_APPS and second_platform in EXCLUSIVE_APPS
+            if not both_exclusive:
+                return json.dumps([top_platform, second_platform])
 
     return json.dumps([top_platform])

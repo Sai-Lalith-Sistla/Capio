@@ -13,6 +13,8 @@
       background: #f1f5f9;
       color: #1e293b;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     header {
@@ -43,11 +45,12 @@
     main {
       max-width: 90vw;
       min-width: 320px;
-      margin: 36px auto;
-      padding: 0 20px 80px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      width: 100%;
     }
 
     .top-row {
@@ -65,7 +68,12 @@
     #rowCount { font-size: 13px; color: #94a3b8; }
 
     /* ── table card ─────────────────────────────────────────────── */
-    .card { background: white; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; }
+    .card {
+      background: white; border-radius: 16px; border: 1px solid #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
     .tbl-wrap { overflow-x: auto; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -96,11 +104,9 @@
     .col-chevron  { width: 32px; padding-right: 2px; }
     .col-platform { width: 96px;  }
     .col-title    { width: 300px; }
-    .col-gist     { width: 360px; }
-    .col-images   { width: 58px; text-align: center; }
+    .col-gist     { width: 420px; }
     .col-md       { width: 210px; }
     .col-author   { width: 140px; }
-    .col-date     { width: 155px; }
     .col-actions  { min-width: 260px; white-space: nowrap; }
 
     .trunc {
@@ -110,12 +116,20 @@
       display: block;
       max-width: 100%;
     }
+    .clamp3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      max-width: 100%;
+    }
 
     .mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 11.5px; color: #475569; }
     .dim  { color: #94a3b8; }
 
-    .col-title .trunc { font-weight: 600; color: #0f172a; }
-    .col-gist  span   { font-size: 12px; color: #64748b; }
+    .col-title .clamp3 { font-weight: 600; color: #0f172a; }
+    .col-gist  .clamp3 { font-size: 12px; color: #64748b; }
 
     .badge {
       display: inline-block;
@@ -136,6 +150,8 @@
     .badge-substack  { background: #fef9c3; color: #854d0e; }
     .badge-medium    { background: #f1f5f9; color: #334155; }
     .badge-pinterest { background: #ffe4e6; color: #9f1239; }
+    .badge-email     { background: #f0fdfa; color: #134e4a; }
+    .badge-resume    { background: #e0e7ff; color: #3730a3; }
     .badge-web       { background: #d1fae5; color: #065f46; }
     .badge-unknown   { background: #f1f5f9; color: #64748b; }
     .badge-none      { background: #f1f5f9; color: #94a3b8; }
@@ -219,7 +235,7 @@
     .search-wrap {
       position: relative;
       flex: 1;
-      min-width: 180px;
+      min-width: 280px;
     }
     .search-icon {
       position: absolute;
@@ -301,6 +317,18 @@
     }
     .plat-clear:hover { color: #475569; }
 
+    /* ── author dropdown ─────────────────────────────────────────── */
+    .auth-search {
+      width: 100%; padding: 6px 10px; border: 1px solid #e2e8f0;
+      border-radius: 7px; font-size: 12px; font-family: inherit;
+      color: #1e293b; outline: none; background: white;
+      transition: border-color 0.15s;
+    }
+    .auth-search::placeholder { color: #94a3b8; }
+    .auth-search:focus { border-color: #a5b4fc; }
+    .auth-list { max-height: 200px; overflow-y: auto; }
+    .auth-empty { padding: 8px 14px; font-size: 12px; color: #94a3b8; }
+
     .sort-select {
       padding: 7px 30px 7px 11px;
       border: 1px solid #e2e8f0;
@@ -318,9 +346,30 @@
     }
     .sort-select:focus { border-color: #a5b4fc; }
 
+
     @media (max-width: 640px) {
       .search-wrap { min-width: 100%; }
       .filter-bar  { gap: 8px; }
+
+      /* Top-row reflow — heading fills line 1, buttons wrap onto line 2 */
+      .top-row {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 6px;
+      }
+      #rowCount {
+        flex: 1 1 auto; /* expands to fill remaining space → buttons fall to next line */
+      }
+      .btn-merge-trigger {
+        margin-left: 0; /* cancel desktop push-to-right */
+      }
+      .top-row .batch-action-btn,
+      .top-row .btn-stats-toggle,
+      .top-row .btn-merge-trigger,
+      .top-row .btn-rp-trigger {
+        font-size: 11px;
+        padding: 5px 9px;
+      }
     }
 
     /* ── row expand ─────────────────────────────────────────────── */
@@ -354,6 +403,7 @@
       font-size: 10px; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8;
     }
+    .mobile-only { display: none; }
 
     /* ── mobile card layout ──────────────────────────────────────── */
     @media (max-width: 640px) {
@@ -373,12 +423,10 @@
 
       td.col-chevron  { display: none; }
       td.col-platform { grid-column: 1; grid-row: 1; }
-      td.col-date     { grid-column: 2; grid-row: 1; font-size: 12px; white-space: nowrap; }
       td.col-title    { grid-column: 1 / 3; grid-row: 2; }
-      td.col-title .trunc { white-space: normal; word-break: break-word; }
+      td.col-title .clamp3 { -webkit-line-clamp: unset; display: block; }
       td.col-gist     { grid-column: 1 / 3; grid-row: 3; }
-      td.col-gist span    { white-space: normal; word-break: break-word; }
-      td.col-images   { display: none; }
+      td.col-gist .clamp3  { -webkit-line-clamp: unset; display: block; }
       td.col-author   { display: none; }
       td.col-md       { grid-column: 1 / 3; grid-row: 4; }
       td.col-md .md-link { white-space: normal; word-break: break-all; overflow: visible; text-overflow: unset; }
@@ -388,6 +436,7 @@
       tr.detail-expand.open { display: block; }
       tr.detail-expand > td { padding: 0 16px 14px; max-width: none; }
       .detail-strip { flex-direction: column; gap: 10px; }
+      .mobile-only { display: flex; }
     }
 
     /* ── MD modal ──────────────────────────────────────────────── */
@@ -573,6 +622,132 @@
       transition: border-color 0.15s, color 0.15s;
     }
     .btn-merge-trigger:hover { border-color: #94a3b8; color: #334155; }
+    .btn-stats-toggle {
+      padding: 5px 13px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: white;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .btn-stats-toggle:hover { border-color: #94a3b8; color: #334155; }
+    .btn-stats-toggle.active { border-color: #a5b4fc; color: #4f46e5; background: #f5f3ff; }
+
+    /* ── stats panel ─────────────────────────────────────────────── */
+    .stats-panel {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.28s ease;
+      flex-shrink: 0;
+    }
+    .stats-panel.open { max-height: 900px; }
+    .stats-inner {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .stats-tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .stat-tile {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .stat-tile-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .stat-tile-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .stats-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    /* platform bars */
+    .plat-bars { display: flex; flex-direction: column; gap: 6px; }
+    .plat-bar-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 32px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 3px 4px;
+      margin: 0 -4px;
+      transition: background 0.12s;
+    }
+    .plat-bar-row:hover { background: #f8fafc; }
+    .plat-bar-row.stats-active { background: #f5f3ff; outline: 1px solid #ddd6fe; }
+    .plat-bar-label { font-weight: 600; color: #475569; text-align: right; }
+    .plat-bar-track {
+      background: #f1f5f9;
+      border-radius: 99px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .plat-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    .plat-bar-count { color: #94a3b8; text-align: right; font-variant-numeric: tabular-nums; }
+    /* activity chart */
+    .activity-chart { overflow-x: auto; }
+    .activity-chart svg { display: block; }
+    /* top authors */
+    .author-rows { display: flex; flex-direction: column; gap: 5px; }
+    .author-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 32px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 3px 4px;
+      margin: 0 -4px;
+      transition: background 0.12s;
+    }
+    .author-row:hover { background: #f8fafc; }
+    .author-row.stats-active { background: #f5f3ff; outline: 1px solid #ddd6fe; }
+    .author-name { font-weight: 600; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .author-bar-track { background: #f1f5f9; border-radius: 99px; height: 6px; overflow: hidden; }
+    .author-bar-fill  { height: 100%; border-radius: 99px; background: #a5b4fc; transition: width 0.4s ease; }
+    .author-count { color: #94a3b8; text-align: right; font-variant-numeric: tabular-nums; }
+    .stats-bottom-row { display: flex; gap: 24px; }
+    .stats-bottom-row > div { flex: 1; min-width: 0; }
+    @media (max-width: 640px) {
+      .stats-tiles { grid-template-columns: 1fr 1fr; }
+      .stats-bottom-row { flex-direction: column; }
+      .plat-bar-row { grid-template-columns: 72px 1fr 28px; }
+      .author-row   { grid-template-columns: 110px 1fr 28px; }
+    }
 
     .merge-bar {
       display: none;
@@ -623,7 +798,7 @@
 
     .merge-banner {
       display: none;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
       padding: 13px 18px;
       border-radius: 12px;
@@ -635,6 +810,47 @@
     }
     .merge-banner.show { display: flex; }
     .merge-banner a { color: #15803d; font-weight: 700; }
+
+    .merge-banner-ids {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .merge-id-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .merge-id-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4ade80;
+      flex-shrink: 0;
+    }
+    .merge-id-val {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11.5px;
+      color: #166534;
+    }
+    .copy-id-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid #86efac;
+      background: white;
+      cursor: pointer;
+      color: #16a34a;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background 0.12s, color 0.12s;
+    }
+    .copy-id-btn:hover { background: #dcfce7; }
+    .copy-id-btn svg { pointer-events: none; }
 
     /* ── batch actions bar ──────────────────────────────────────── */
     .batch-actions {
@@ -739,6 +955,284 @@
     }
     .rcl-comments textarea:focus { border-color: #a5b4fc; }
 
+    /* ── smart merge modal ──────────────────────────────────────── */
+    .sm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+    .sm-overlay.open { display: flex; }
+
+    .sm-box {
+      background: white;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+    }
+
+    .sm-head {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .sm-head h2 {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .sm-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .sm-scan-state {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #64748b;
+      font-size: 13px;
+      padding: 16px 0;
+    }
+    .sm-spinner {
+      width: 16px; height: 16px;
+      border: 2px solid #e2e8f0;
+      border-top-color: #4f46e5;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sm-summary {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 18px;
+    }
+
+    .sm-section-head {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #94a3b8;
+      margin: 14px 0 8px;
+    }
+    .sm-section-head:first-child { margin-top: 0; }
+
+    .sm-pair {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+      user-select: none;
+    }
+    .sm-pair:hover { background: #fafbff; border-color: #c7d2fe; }
+    .sm-pair.selected { background: #eff6ff; border-color: #a5b4fc; }
+    .sm-pair input[type=checkbox] {
+      width: 14px; height: 14px;
+      accent-color: #4f46e5;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .sm-pair-info {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .sm-batch {
+      flex: 1;
+      min-width: 0;
+    }
+    .sm-batch-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sm-batch-date {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .sm-score-badge {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .sm-score-high { background: #ccfbf1; color: #0f766e; }
+    .sm-score-review { background: #fef9c3; color: #854d0e; }
+    .sm-score-series { background: #e0f2fe; color: #0369a1; }
+    .sm-series-hint { font-size: 11px; color: #64748b; margin: -4px 0 8px; font-style: italic; }
+    .sm-arrow { color: #94a3b8; font-size: 13px; flex-shrink: 0; }
+
+    .sm-empty {
+      text-align: center;
+      padding: 32px 0;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .sm-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .btn-smart-merge-confirm {
+      padding: 9px 18px;
+      border-radius: 9px;
+      border: none;
+      background: #4f46e5;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-smart-merge-confirm:disabled { opacity: 0.4; cursor: default; }
+    .btn-smart-merge-confirm:not(:disabled):hover { background: #4338ca; }
+
+    .sm-compare-btn {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: white;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.12s, color 0.12s, background 0.12s;
+    }
+    .sm-compare-btn:hover { border-color: #94a3b8; color: #334155; background: #f8fafc; }
+
+    /* ── compare overlay ─────────────────────────────────────────── */
+    .compare-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+    }
+    .compare-overlay.open { display: flex; }
+
+    .compare-box {
+      background: white;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 1080px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+    }
+
+    .compare-head {
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .compare-head h2 {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .compare-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      gap: 0;
+    }
+
+    .compare-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .compare-col-head {
+      padding: 10px 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      background: #f8fafc;
+      border-bottom: 1px solid #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .compare-col-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .compare-divider {
+      width: 1px;
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .compare-loading {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .compare-error {
+      color: #dc2626;
+      font-size: 13px;
+    }
+
+    @media (max-width: 640px) {
+      .compare-body { flex-direction: column; }
+      .compare-divider { width: auto; height: 1px; }
+      .compare-col-body { max-height: 40vh; }
+    }
+
     /* ── show-images button ─────────────────────────────────────── */
     .btn-show-images {
       background: #f0fdf4;
@@ -825,6 +1319,139 @@
       border-radius: 8px;
       display: block;
     }
+
+    /* ── pagination bar ─────────────────────────────────────────── */
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px solid #f1f5f9;
+      background: white;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .pg-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid #e2e8f0;
+      background: white;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: border-color 0.12s, color 0.12s, background 0.12s;
+    }
+    .pg-btn:disabled { opacity: 0.35; cursor: default; }
+    .pg-btn:not(:disabled):hover { border-color: #94a3b8; color: #334155; background: #f8fafc; }
+    .pg-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    .pg-size {
+      padding: 5px 26px 5px 9px;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 7px center;
+      appearance: none;
+      cursor: pointer;
+      outline: none;
+      font-family: inherit;
+    }
+    .pg-size:focus { border-color: #a5b4fc; }
+
+    /* ── re-process mode ─────────────────────────────────────────── */
+    .reprocess-cb { display: none; width: 15px; height: 15px; cursor: pointer; accent-color: #ea580c; }
+    body.reprocess-mode .reprocess-cb   { display: block; }
+    body.reprocess-mode .merge-cb       { display: none; }
+    body.reprocess-mode .chevron        { display: none; }
+    body.reprocess-mode tr.batch-row.rp-selected td { background: #fff7ed; }
+    body.reprocess-mode td.col-actions  { pointer-events: none; opacity: 0.3; }
+
+    .rp-bar {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      font-size: 13px;
+      color: #9a3412;
+    }
+    .rp-bar.active { display: flex; }
+    .rp-count { flex: 1; font-weight: 500; }
+
+    .btn-do-reprocess {
+      padding: 7px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #ea580c;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-do-reprocess:disabled { opacity: 0.4; cursor: default; }
+    .btn-do-reprocess:not(:disabled):hover { background: #c2410c; }
+
+    .btn-rp-trigger {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: white;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .btn-rp-trigger:hover { border-color: #94a3b8; color: #334155; background: #f8fafc; }
+
+    /* ── re-process progress modal ───────────────────────────────── */
+    .rp-steps { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; flex-shrink: 0; flex-wrap: wrap; }
+    .rp-step {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #e2e8f0;
+      background: white;
+      color: #94a3b8;
+    }
+    .rp-step.active { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .rp-step.done   { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+    .rp-step.error  { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .rp-step-arrow  { font-size: 11px; color: #94a3b8; flex-shrink: 0; }
+    .rp-log {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 180px;
+      max-height: 380px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .rp-log-line { line-height: 1.5; }
+    .rp-log-line.ok  { color: #166534; }
+    .rp-log-line.err { color: #dc2626; }
+    .rp-log-line.dim { color: #94a3b8; }
   </style>
 </head>
 <body>
@@ -842,7 +1469,40 @@
   <div class="top-row">
     <h1>Batches</h1>
     <span id="rowCount"></span>
+    <button class="batch-action-btn" id="btnReclassifyAll" onclick="openReclassifyPlatformModal()" style="display:none">Reclassify — Platform</button>
+    <button class="batch-action-btn" id="btnSmartMerge" onclick="openSmartMerge()" style="display:none">Smart Merge</button>
+    <button class="btn-stats-toggle" id="btnStats" onclick="toggleStats()">Stats ▸</button>
     <button class="btn-merge-trigger" onclick="enterMergeMode()">Merge batches</button>
+    <button class="btn-rp-trigger" id="btnReprocess" onclick="enterReprocessMode()" style="display:none">Re-process</button>
+  </div>
+
+  <div class="stats-panel" id="statsPanel">
+    <div class="stats-inner">
+      <div id="statsFilterChip" style="display:none;align-items:center;gap:8px;padding:7px 12px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px">
+        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c3aed">Filtered</span>
+        <span class="stats-chip-label" style="font-size:12px;font-weight:600;color:#4f46e5;flex:1"></span>
+        <button onclick="clearStatsFilter()" style="font-size:11px;font-weight:700;color:#7c3aed;background:none;border:none;cursor:pointer;padding:0;line-height:1">✕ Clear</button>
+      </div>
+      <div class="stats-tiles" id="statsTiles">
+        <div class="stat-tile"><div class="stat-tile-val" id="stTotal">—</div><div class="stat-tile-label">Batches</div></div>
+        <div class="stat-tile"><div class="stat-tile-val" id="stImages">—</div><div class="stat-tile-label">Images</div></div>
+        <div class="stat-tile"><div class="stat-tile-val" id="stPlatforms">—</div><div class="stat-tile-label">Platforms</div></div>
+      </div>
+      <div class="stats-bottom-row">
+        <div id="statsPlatDiv">
+          <div class="stats-section-title">Platform breakdown</div>
+          <div class="plat-bars" id="statsPlatBars"></div>
+        </div>
+        <div id="statsAuthorsDiv">
+          <div class="stats-section-title">Top authors</div>
+          <div class="author-rows" id="statsAuthors"></div>
+        </div>
+      </div>
+      <div id="statsActivityDiv">
+        <div class="stats-section-title">Activity by month</div>
+        <div class="activity-chart" id="statsActivity"></div>
+      </div>
+    </div>
   </div>
 
   <div class="merge-bar" id="mergeBar">
@@ -851,24 +1511,24 @@
     <button class="btn-do-merge" id="doMergeBtn" disabled onclick="doMerge()">Merge selected</button>
   </div>
 
-  <div class="merge-banner" id="mergeBanner">
-    <span id="mergeBannerText"></span>
+  <div class="merge-banner" id="mergeBanner"></div>
+
+  <div class="rp-bar" id="rpBar">
+    <span class="rp-count" id="rpCount">Select batches to re-process</span>
+    <button class="batch-action-btn" onclick="selectAllReprocess()">Select visible</button>
+    <button class="btn-cancel-merge" onclick="exitReprocessMode()">Cancel</button>
+    <button class="btn-do-reprocess" id="doReprocessBtn" disabled onclick="askConfirmReprocess()">Re-process selected</button>
   </div>
 
   <div id="loading">Loading…</div>
 
-  <div class="batch-actions" id="batchActions">
-    <button class="batch-action-btn" id="btnReclassifyAll" onclick="reclassifyAll()">
-      Auto reclassify all batches
-    </button>
-  </div>
 
   <div class="filter-bar" id="filterBar">
     <div class="search-wrap">
       <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
       </svg>
-      <input type="search" id="searchInput" class="search-input" placeholder="Search title and gist…">
+      <input type="search" id="searchInput" class="search-input" placeholder="Search title, gist, or batch ID…">
     </div>
     <div class="plat-dropdown" id="platDropdown">
       <button class="plat-dropdown-btn" id="platDropdownBtn" onclick="togglePlatDropdown()">
@@ -877,12 +1537,51 @@
       </button>
       <div class="plat-dropdown-panel" id="platDropdownPanel"></div>
     </div>
-    <select id="authorSelect" class="sort-select" onchange="setAuthor(this.value)" style="display:none">
-      <option value="">All authors</option>
-    </select>
+    <div class="plat-dropdown" id="authDropdown" style="display:none">
+      <button class="plat-dropdown-btn" id="authDropdownBtn" onclick="toggleAuthDropdown()">
+        <span id="authDropdownLabel">All authors</span>
+        <svg class="plat-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="plat-dropdown-panel" id="authDropdownPanel" style="width:260px">
+        <div style="padding:7px 8px">
+          <input type="search" class="auth-search" id="authSearchInput" placeholder="Search authors…" oninput="filterAuthList(this.value)">
+        </div>
+        <div class="auth-list" id="authList"></div>
+        <hr class="plat-divider">
+        <button class="plat-clear" onclick="clearAuthors()">Clear</button>
+      </div>
+    </div>
+    <div class="plat-dropdown" id="sizeDropdown">
+      <button class="plat-dropdown-btn" id="sizeDropdownBtn" onclick="toggleSizeDropdown()">
+        <span id="sizeDropdownLabel">All sizes</span>
+        <svg class="plat-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="plat-dropdown-panel" id="sizeDropdownPanel">
+        <label class="plat-option" onclick="toggleSize('regular')">
+          <input type="checkbox" id="size-regular" onclick="event.stopPropagation();toggleSize('regular')" style="accent-color:#4f46e5;width:14px;height:14px;flex-shrink:0;cursor:pointer">
+          Regular
+        </label>
+        <label class="plat-option" onclick="toggleSize('scrolling')">
+          <input type="checkbox" id="size-scrolling" onclick="event.stopPropagation();toggleSize('scrolling')" style="accent-color:#4f46e5;width:14px;height:14px;flex-shrink:0;cursor:pointer">
+          Scrolling
+        </label>
+        <label class="plat-option" onclick="toggleSize('long_scroll')">
+          <input type="checkbox" id="size-long_scroll" onclick="event.stopPropagation();toggleSize('long_scroll')" style="accent-color:#4f46e5;width:14px;height:14px;flex-shrink:0;cursor:pointer">
+          Long scroll
+        </label>
+        <label class="plat-option" onclick="toggleSize('landscape')">
+          <input type="checkbox" id="size-landscape" onclick="event.stopPropagation();toggleSize('landscape')" style="accent-color:#4f46e5;width:14px;height:14px;flex-shrink:0;cursor:pointer">
+          Landscape
+        </label>
+        <hr class="plat-divider">
+        <button class="plat-clear" onclick="clearSizes()">Clear</button>
+      </div>
+    </div>
     <select id="sortSelect" class="sort-select" onchange="setSort(this.value)">
       <option value="date_desc">Newest first</option>
       <option value="date_asc">Oldest first</option>
+      <option value="snap_desc">Snapshot date: newest</option>
+      <option value="snap_asc">Snapshot date: oldest</option>
       <option value="title_asc">Title A→Z</option>
       <option value="title_desc">Title Z→A</option>
       <option value="author_asc">Author A→Z</option>
@@ -899,18 +1598,133 @@
             <th class="col-platform">Platform</th>
             <th class="col-title">Title</th>
             <th class="col-gist">Gist</th>
-            <th class="col-images">Images</th>
             <th class="col-md">MD file</th>
             <th class="col-author">Author</th>
-            <th class="col-date">Processed at</th>
             <th class="col-actions">Actions</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
       </table>
     </div>
+    <div class="pagination-bar" id="paginationBar" style="display:none">
+      <button class="pg-btn" id="pgPrev" onclick="goPage(currentPage - 1)">&#8249; Prev</button>
+      <span class="pg-label" id="pgLabel">Page 1 of 1</span>
+      <button class="pg-btn" id="pgNext" onclick="goPage(currentPage + 1)">Next &#8250;</button>
+      <div style="flex:1"></div>
+      <select class="pg-size" id="pgSize" onchange="setPageSize(+this.value)">
+        <option value="5">5 / page</option>
+        <option value="10">10 / page</option>
+        <option value="15">15 / page</option>
+        <option value="25">25 / page</option>
+      </select>
+    </div>
   </div>
 </main>
+
+<!-- Reclassify — Platform modal -->
+<div class="confirm-overlay" id="rclPlatOverlay" onclick="rclPlatOverlayClick(event)">
+  <div class="confirm-box" style="max-width:440px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <h3 style="margin:0">Reclassify — Platform</h3>
+      <button class="modal-close" onclick="closeReclassifyPlatformModal()">✕</button>
+    </div>
+
+    <div id="rclPlatOptions" class="rcl-mode-btns" style="margin:0 0 4px">
+      <button class="rcl-mode-btn" onclick="runReclassifyPlatform('unknown', this)">
+        <strong>Unknown only</strong>
+        <span>Re-run the classifier on batches currently tagged as unknown</span>
+      </button>
+      <button class="rcl-mode-btn" onclick="runReclassifyPlatform('multi', this)">
+        <strong>Ambiguous (multi-tag)</strong>
+        <span>Batches where the classifier returned 2 or more platform tags — uncertain matches</span>
+      </button>
+      <button class="rcl-mode-btn" id="rclPlatSpecificBtn" onclick="runReclassifyPlatform('specific', this)">
+        <strong>Specific platform</strong>
+        <div style="margin-top:8px;max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:4px" id="rclPlatCheckboxes" onclick="event.stopPropagation()"></div>
+        <span style="margin-top:6px;display:block">Re-run batches tagged with any of the selected platforms</span>
+      </button>
+    </div>
+
+    <div id="rclPlatResult" style="display:none;margin-top:16px;padding:12px 14px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0">
+      <p style="margin:0 0 8px;font-size:13px;color:#166534;font-weight:600" id="rclPlatResultMsg"></p>
+      <div id="rclPlatBreakdown" style="display:none;display:flex;flex-direction:column;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid #bbf7d0"></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:18px">
+      <button class="confirm-cancel" id="rclPlatCloseBtn" onclick="closeReclassifyPlatformModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Smart Merge modal -->
+<div class="sm-overlay" id="smOverlay" onclick="smOverlayClick(event)">
+  <div class="sm-box">
+    <div class="sm-head">
+      <h2>Smart Merge</h2>
+      <button class="modal-close" onclick="closeSmartMerge()">✕</button>
+    </div>
+    <div class="sm-body" id="smBody">
+      <div class="sm-scan-state" id="smScanState">
+        <div class="sm-spinner"></div>
+        <span id="smScanMsg">Scanning batches…</span>
+      </div>
+      <div id="smResults" style="display:none">
+        <p class="sm-summary" id="smSummary"></p>
+        <div id="smHighSection" style="display:none">
+          <p class="sm-section-head">High Confidence</p>
+          <div id="smHighPairs"></div>
+        </div>
+        <div id="smReviewSection" style="display:none">
+          <p class="sm-section-head">Review</p>
+          <div id="smReviewPairs"></div>
+        </div>
+        <div id="smSeriesSection" style="display:none">
+          <p class="sm-section-head">Same Series</p>
+          <p class="sm-series-hint">Different parts of the same series — merge to consolidate?</p>
+          <div id="smSeriesPairs"></div>
+        </div>
+        <div class="sm-empty" id="smEmpty" style="display:none">No duplicate content found.</div>
+      </div>
+    </div>
+    <div class="sm-footer">
+      <button class="confirm-cancel" onclick="closeSmartMerge()">Cancel</button>
+      <button class="btn-smart-merge-confirm" id="smMergeBtn" disabled onclick="doSmartMerge()">Merge selected</button>
+    </div>
+  </div>
+</div>
+
+<!-- Smart Merge confirm dialog -->
+<div class="confirm-overlay" id="smConfirmOverlay">
+  <div class="confirm-box">
+    <h3>Merge and reprocess?</h3>
+    <p id="smConfirmMsg"></p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="cancelSmartMergeConfirm()">Cancel</button>
+      <button class="confirm-ok-purple" onclick="confirmSmartMerge()">Merge</button>
+    </div>
+  </div>
+</div>
+
+<!-- Compare modal -->
+<div class="compare-overlay" id="compareOverlay" onclick="compareOverlayClick(event)">
+  <div class="compare-box">
+    <div class="compare-head">
+      <h2>Compare</h2>
+      <button class="modal-close" onclick="closeCompare()">✕</button>
+    </div>
+    <div class="compare-body">
+      <div class="compare-col">
+        <div class="compare-col-head" id="compareTitleA"></div>
+        <div class="compare-col-body md-rendered" id="compareContentA"></div>
+      </div>
+      <div class="compare-divider"></div>
+      <div class="compare-col">
+        <div class="compare-col-head" id="compareTitleB"></div>
+        <div class="compare-col-body md-rendered" id="compareContentB"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Reclassify dialog -->
 <div class="confirm-overlay" id="reclassifyOverlay">
@@ -962,6 +1776,8 @@
         <label class="rcl-plat-item"><input type="checkbox" value="substack"> Substack</label>
         <label class="rcl-plat-item"><input type="checkbox" value="medium"> Medium</label>
         <label class="rcl-plat-item"><input type="checkbox" value="pinterest"> Pinterest</label>
+        <label class="rcl-plat-item"><input type="checkbox" value="email"> Email</label>
+        <label class="rcl-plat-item"><input type="checkbox" value="resume"> Resume</label>
         <label class="rcl-plat-item"><input type="checkbox" value="unknown"> Unknown</label>
       </div>
 
@@ -1031,6 +1847,53 @@
   </div>
 </div>
 
+<!-- Re-process confirm dialog -->
+<div class="confirm-overlay" id="rpConfirmOverlay">
+  <div class="confirm-box">
+    <h3>Re-process batches?</h3>
+    <p id="rpConfirmMsg" style="color:#64748b;font-size:13px;line-height:1.6"></p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="cancelConfirmReprocess()">Cancel</button>
+      <button class="confirm-ok-orange" onclick="runReprocess()">Re-process</button>
+    </div>
+  </div>
+</div>
+
+<!-- Re-process progress modal -->
+<div class="confirm-overlay" id="rpProgressOverlay">
+  <div class="confirm-box" style="max-width:520px;max-height:80vh;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-shrink:0">
+      <h3 style="margin:0" id="rpProgressTitle">Re-processing</h3>
+      <button class="modal-close" id="rpProgressCloseBtn" onclick="closeRpProgress()" disabled>✕</button>
+    </div>
+    <div class="rp-steps">
+      <div class="rp-step" id="rpStep0">Clearing</div>
+      <span class="rp-step-arrow">→</span>
+      <div class="rp-step" id="rpStep1">OCR</div>
+      <span class="rp-step-arrow">→</span>
+      <div class="rp-step" id="rpStep2">Platform</div>
+      <span class="rp-step-arrow">→</span>
+      <div class="rp-step" id="rpStep3">LLM</div>
+    </div>
+    <div class="rp-log" id="rpLog"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px;flex-shrink:0">
+      <button class="confirm-cancel" id="rpCloseBtn" onclick="closeRpProgress()" disabled>Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cross-date merge confirmation dialog -->
+<div class="confirm-overlay" id="crossDateMergeOverlay">
+  <div class="confirm-box">
+    <h3>Merge batches from different dates?</h3>
+    <p id="crossDateMergeMsg" style="color:#64748b;font-size:13px;line-height:1.6"></p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="cancelCrossDateMerge()">Cancel</button>
+      <button class="confirm-ok-orange" onclick="confirmCrossDateMerge()">Merge anyway</button>
+    </div>
+  </div>
+</div>
+
 <script>
   let rows = [];
   let pendingReclassifyId = null;
@@ -1042,14 +1905,95 @@
   let rclImgIdx   = 0;
   let mergeMode    = false;
   const mergeSelected = new Set();
+  let reprocessMode = false;
+  const reprocessSelected = new Set();
 
   // ── filter / sort state ───────────────────────────────────────
   let filterText      = '';
   let filterPlatforms = new Set();   // empty = show all
-  let filterAuthor    = '';
+  let filterAuthor    = new Set();
+  let filterDate      = '';          // YYYYMMDD, empty = show all
+  let filterSize      = new Set();   // empty = show all
   let platDropOpen    = false;
+  let dateDropOpen    = false;
+  let sizeDropOpen    = false;
   let sortKey         = 'date_desc';
+
+  const SIZE_LABELS = { regular: 'Regular', scrolling: 'Scrolling', long_scroll: 'Long scroll', landscape: 'Landscape' };
+
+  function toggleSizeDropdown() {
+    sizeDropOpen = !sizeDropOpen;
+    document.getElementById('sizeDropdownPanel').classList.toggle('open', sizeDropOpen);
+    document.getElementById('sizeDropdownBtn').classList.toggle('open', sizeDropOpen);
+  }
+
+  function closeSizeDropdown() {
+    if (!sizeDropOpen) return;
+    sizeDropOpen = false;
+    document.getElementById('sizeDropdownPanel').classList.remove('open');
+    document.getElementById('sizeDropdownBtn').classList.remove('open');
+  }
+
+  function toggleSize(val) {
+    if (filterSize.has(val)) filterSize.delete(val);
+    else filterSize.add(val);
+    const cb = document.getElementById('size-' + val);
+    if (cb) cb.checked = filterSize.has(val);
+    updateSizeLabel();
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function clearSizes() {
+    filterSize.clear();
+    ['regular','scrolling','long_scroll','landscape'].forEach(v => {
+      const cb = document.getElementById('size-' + v);
+      if (cb) cb.checked = false;
+    });
+    updateSizeLabel();
+    closeSizeDropdown();
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function updateSizeLabel() {
+    const n = filterSize.size;
+    document.getElementById('sizeDropdownLabel').textContent =
+      n === 0 ? 'All sizes' :
+      n === 1 ? (SIZE_LABELS[[...filterSize][0]] || [...filterSize][0]) :
+      `${n} sizes`;
+    document.getElementById('sizeDropdownBtn').classList.toggle('has-filter', n > 0);
+  }
   let searchTimer     = null;
+  let searchRows      = null;        // null = no active FTS search; array = FTS5 results
+  let currentPage     = 1;
+  let pageSize        = 5;
+  let filteredTotal   = 0;
+
+  function ftsQuery(raw) {
+    return raw.trim().split(/\s+/).filter(Boolean)
+      .map(w => '"' + w.replace(/"/g, '""') + '"').join(' ');
+  }
+
+  async function doFtsSearch(text) {
+    if (!text) {
+      searchRows = null;
+      currentPage = 1;
+      applyFilters();
+      return;
+    }
+    try {
+      const res = await fetch('/search?q=' + encodeURIComponent(text) + '&limit=500');
+      if (!res.ok) { searchRows = []; currentPage = 1; applyFilters(); return; }
+      const data   = await res.json();
+      const rowMap = new Map(rows.map(r => [r.batch_id, r]));
+      searchRows = data.results.map(r => rowMap.get(r.batch_id) || r);
+    } catch {
+      searchRows = [];
+    }
+    currentPage = 1;
+    applyFilters();
+  }
 
   function togglePlatDropdown() {
     platDropOpen = !platDropOpen;
@@ -1068,6 +2012,7 @@
     if (checked) filterPlatforms.add(plat);
     else filterPlatforms.delete(plat);
     updatePlatLabel();
+    currentPage = 1;
     applyFilters();
   }
 
@@ -1075,6 +2020,7 @@
     filterPlatforms.clear();
     document.querySelectorAll('#platDropdownPanel input[type=checkbox]').forEach(cb => cb.checked = false);
     updatePlatLabel();
+    currentPage = 1;
     applyFilters();
   }
 
@@ -1087,34 +2033,144 @@
     document.getElementById('platDropdownBtn').classList.toggle('has-filter', n > 0);
   }
 
-  function setAuthor(val) {
-    filterAuthor = val;
+  function toggleDateDropdown() {
+    dateDropOpen = !dateDropOpen;
+    document.getElementById('dateDropdownPanel').classList.toggle('open', dateDropOpen);
+    document.getElementById('dateDropdownBtn').classList.toggle('open', dateDropOpen);
+  }
+
+  function closeDateDropdown() {
+    if (!dateDropOpen) return;
+    dateDropOpen = false;
+    document.getElementById('dateDropdownPanel').classList.remove('open');
+    document.getElementById('dateDropdownBtn').classList.remove('open');
+  }
+
+  function setDateFilter(val) {
+    filterDate = val;
+    const label = val ? fmtSnapshotDate(val) : 'All dates';
+    document.getElementById('dateDropdownLabel').textContent = label;
+    document.getElementById('dateDropdownBtn').classList.toggle('has-filter', !!val);
+    closeDateDropdown();
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function buildDateDropdown() {
+    const dates = [...new Set(rows.map(r => r.snapshot_date).filter(Boolean))].sort().reverse();
+    const el = document.getElementById('dateDropdown');
+    if (!el) return;
+    el.style.display = dates.length ? '' : 'none';
+    if (!dates.length) return;
+
+    const items = dates.map(d =>
+      `<label class="plat-option" onclick="setDateFilter('${d}')">
+        ${fmtSnapshotDate(d)}
+      </label>`
+    ).join('');
+    document.getElementById('dateDropdownPanel').innerHTML =
+      items + `<hr class="plat-divider"><button class="plat-clear" onclick="setDateFilter('')">Clear</button>`;
+  }
+
+  let authDropOpen = false;
+  let _allAuthors  = [];
+
+  function toggleAuthDropdown() {
+    authDropOpen = !authDropOpen;
+    document.getElementById('authDropdownPanel').classList.toggle('open', authDropOpen);
+    document.getElementById('authDropdownBtn').classList.toggle('open', authDropOpen);
+    if (authDropOpen) {
+      const inp = document.getElementById('authSearchInput');
+      inp.value = '';
+      filterAuthList('');
+      setTimeout(() => inp.focus(), 50);
+    }
+  }
+
+  function closeAuthDropdown() {
+    if (!authDropOpen) return;
+    authDropOpen = false;
+    document.getElementById('authDropdownPanel').classList.remove('open');
+    document.getElementById('authDropdownBtn').classList.remove('open');
+  }
+
+  function filterAuthList(q) {
+    const lq = q.toLowerCase();
+    const filtered = lq ? _allAuthors.filter(a => a.toLowerCase().includes(lq)) : _allAuthors;
+    const listEl = document.getElementById('authList');
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="auth-empty">No matches</div>`;
+      return;
+    }
+    listEl.innerHTML = filtered.map(a => {
+      const checked = filterAuthor.has(a) ? 'checked' : '';
+      const safe = a.replace(/'/g, "\\'");
+      return `<div class="plat-option" onclick="toggleAuthor('${safe}')">
+        <input type="checkbox" ${checked} onclick="event.stopPropagation();toggleAuthor('${safe}')"
+               style="accent-color:#4f46e5;width:14px;height:14px;flex-shrink:0;cursor:pointer">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function updateAuthLabel() {
+    const n   = filterAuthor.size;
+    const lbl = document.getElementById('authDropdownLabel');
+    const btn = document.getElementById('authDropdownBtn');
+    if (n === 0) {
+      lbl.textContent = 'All authors';
+      btn.classList.remove('has-filter');
+    } else if (n === 1) {
+      lbl.textContent = [...filterAuthor][0];
+      btn.classList.add('has-filter');
+    } else {
+      lbl.textContent = `${n} authors`;
+      btn.classList.add('has-filter');
+    }
+  }
+
+  function toggleAuthor(val) {
+    if (filterAuthor.has(val)) filterAuthor.delete(val);
+    else filterAuthor.add(val);
+    updateAuthLabel();
+    filterAuthList(document.getElementById('authSearchInput').value);
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function clearAuthors() {
+    filterAuthor.clear();
+    updateAuthLabel();
+    filterAuthList(document.getElementById('authSearchInput').value);
+    closeAuthDropdown();
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function setAuthor(val) {  // kept for stats panel single-author drill-down
+    filterAuthor.clear();
+    if (val) filterAuthor.add(val);
+    updateAuthLabel();
+    filterAuthList('');
+    currentPage = 1;
     applyFilters();
   }
 
   function buildAuthorOptions() {
-    const authors = [...new Set(rows.map(r => r.author).filter(Boolean))].sort();
-    const sel = document.getElementById('authorSelect');
-    sel.innerHTML = '<option value="">All authors</option>' +
-      authors.map(a => `<option value="${a.replace(/"/g, '&quot;')}">${a}</option>`).join('');
-    sel.style.display = authors.length ? '' : 'none';
+    _allAuthors = [...new Set(rows.map(r => r.author).filter(Boolean))].sort();
+    const dd = document.getElementById('authDropdown');
+    dd.style.display = _allAuthors.length ? '' : 'none';
+    filterAuthList('');
   }
 
   function setSort(key) {
     sortKey = key;
+    currentPage = 1;
     applyFilters();
   }
 
   function applyFilters() {
-    let filtered = rows.slice();
-
-    if (filterText) {
-      const q = filterText.toLowerCase();
-      filtered = filtered.filter(r =>
-        (r.title || '').toLowerCase().includes(q) ||
-        (r.gist  || '').toLowerCase().includes(q)
-      );
-    }
+    let filtered = (searchRows !== null ? searchRows : rows).slice();
 
     if (filterPlatforms.size > 0) {
       filtered = filtered.filter(r => {
@@ -1127,13 +2183,23 @@
       });
     }
 
-    if (filterAuthor) {
-      filtered = filtered.filter(r => (r.author || '') === filterAuthor);
+    if (filterAuthor.size > 0) {
+      filtered = filtered.filter(r => filterAuthor.has(r.author || ''));
+    }
+
+    if (filterDate) {
+      filtered = filtered.filter(r => r.snapshot_date === filterDate);
+    }
+
+    if (filterSize.size > 0) {
+      filtered = filtered.filter(r => filterSize.has(r.screenshot_size));
     }
 
     filtered.sort((a, b) => {
       switch (sortKey) {
         case 'date_asc':   return new Date(a.processed_at) - new Date(b.processed_at);
+        case 'snap_desc':  return (b.snapshot_date || '').localeCompare(a.snapshot_date || '');
+        case 'snap_asc':   return (a.snapshot_date || '').localeCompare(b.snapshot_date || '');
         case 'title_asc':  return (a.title  || '').localeCompare(b.title  || '');
         case 'title_desc': return (b.title  || '').localeCompare(a.title  || '');
         case 'author_asc': return (a.author || '').localeCompare(b.author || '');
@@ -1142,17 +2208,53 @@
       }
     });
 
-    const shown = filtered.length;
-    const total = rows.length;
-    document.getElementById('rowCount').textContent =
-      shown === total
-        ? `${total} row${total !== 1 ? 's' : ''}`
-        : `${shown} of ${total}`;
+    filteredTotal = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(filteredTotal / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
 
+    const total = rows.length;
+    if (searchRows !== null) {
+      const hits = searchRows.length;
+      document.getElementById('rowCount').textContent =
+        filteredTotal === hits
+          ? `${filteredTotal} match${filteredTotal !== 1 ? 'es' : ''}`
+          : `${filteredTotal} of ${hits} match${hits !== 1 ? 'es' : ''}`;
+    } else {
+      document.getElementById('rowCount').textContent =
+        filteredTotal === total
+          ? `${total} row${total !== 1 ? 's' : ''}`
+          : `${filteredTotal} of ${total}`;
+    }
+
+    const page = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
     const tbody = document.getElementById('tbody');
-    tbody.innerHTML = shown === 0
-      ? '<tr class="empty-row"><td colspan="9">No matches</td></tr>'
-      : filtered.map(renderRow).join('');
+    tbody.innerHTML = filteredTotal === 0
+      ? '<tr class="empty-row"><td colspan="8">No matches</td></tr>'
+      : page.map(renderRow).join('');
+
+    renderPaginationBar();
+  }
+
+  function renderPaginationBar() {
+    const totalPages = Math.max(1, Math.ceil(filteredTotal / pageSize));
+    const bar = document.getElementById('paginationBar');
+    if (totalPages <= 1) { bar.style.display = 'none'; return; }
+    bar.style.display = '';
+    document.getElementById('pgLabel').textContent = `Page ${currentPage} of ${totalPages}`;
+    document.getElementById('pgPrev').disabled = currentPage <= 1;
+    document.getElementById('pgNext').disabled = currentPage >= totalPages;
+  }
+
+  function goPage(n) {
+    const totalPages = Math.max(1, Math.ceil(filteredTotal / pageSize));
+    currentPage = Math.max(1, Math.min(n, totalPages));
+    applyFilters();
+  }
+
+  function setPageSize(n) {
+    pageSize = n;
+    currentPage = 1;
+    applyFilters();
   }
 
   function buildPlatformDropdown() {
@@ -1165,7 +2267,7 @@
         else seen.add(r.platform);
       } catch { seen.add(r.platform); }
     });
-    const order   = ['instagram', 'twitter', 'reddit', 'linkedin', 'youtube', 'discord', 'telegram', 'whatsapp', 'substack', 'medium', 'pinterest', 'web', 'unknown'];
+    const order   = ['instagram', 'twitter', 'reddit', 'linkedin', 'youtube', 'discord', 'telegram', 'whatsapp', 'substack', 'medium', 'pinterest', 'email', 'resume', 'web', 'unknown'];
     const present = order.filter(p => seen.has(p));
     seen.forEach(p => { if (!order.includes(p)) present.push(p); });
 
@@ -1197,18 +2299,24 @@
 
   function trunc(text) {
     if (!text) return '<span class="dim">—</span>';
-    return `<span class="trunc" title="${text.replace(/"/g,'&quot;')}">${text}</span>`;
+    return `<span class="clamp3" title="${text.replace(/"/g,'&quot;')}">${text}</span>`;
   }
 
   function wrapText(text) {
     if (!text) return '<span class="dim">—</span>';
-    return `<span style="white-space:normal;word-break:break-word;line-height:1.5">${text}</span>`;
+    return `<span class="clamp3">${text}</span>`;
   }
 
   function fmtDate(iso) {
     if (!iso) return '<span class="dim">—</span>';
     const d = new Date(iso);
     return `<span title="${iso}">${d.toLocaleDateString()} ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span>`;
+  }
+
+  function fmtSnapshotDate(d) {
+    if (!d) return '—';
+    return new Date(d.slice(0,4) + '-' + d.slice(4,6) + '-' + d.slice(6,8))
+      .toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'});
   }
 
   function jsonSummary(raw) {
@@ -1244,6 +2352,7 @@
 
   function handleRowClick(batchId) {
     if (mergeMode) toggleMergeSelect(batchId);
+    else if (reprocessMode) toggleReprocessSelect(batchId);
     else toggleDetail(batchId);
   }
 
@@ -1301,8 +2410,6 @@
 
   async function doMerge() {
     if (mergeSelected.size < 2) return;
-    const btn = document.getElementById('doMergeBtn');
-
     const dates = new Set(
       [...mergeSelected]
         .map(id => rows.find(r => r.batch_id === id))
@@ -1310,33 +2417,283 @@
         .filter(d => d !== null)
     );
     if (dates.size > 1) {
-      alert(`Cannot merge batches from different dates:\n${[...dates].sort().join(', ')}`);
+      const sorted = [...dates].sort();
+      document.getElementById('crossDateMergeMsg').innerHTML =
+        `These batches are from different dates:<br><strong>${sorted.join(' &amp; ')}</strong><br><br>Merging will combine them into a single batch.`;
+      document.getElementById('crossDateMergeOverlay').classList.add('open');
       return;
     }
+    await proceedMerge(false);
+  }
 
+  async function proceedMerge(bypass) {
+    document.getElementById('crossDateMergeOverlay').classList.remove('open');
+    const btn = document.getElementById('doMergeBtn');
     btn.disabled = true;
     btn.textContent = 'Merging…';
     try {
-      const res  = await fetch('/api/batches/merge', {
+      const res = await fetch('/api/batches/merge', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ batch_ids: [...mergeSelected] }),
+        body: JSON.stringify({ batch_ids: [...mergeSelected], bypass_date_check: bypass }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'merge failed');
       exitMergeMode();
-      document.getElementById('mergeBannerText').innerHTML =
-        `${data.image_count} images merged into a new batch. <a href="/process">Go to Process</a> and run steps 3–5 to reprocess.`;
-      document.getElementById('mergeBanner').classList.add('show');
+      showMergeBanner(`${data.image_count} images merged into a new batch.`, [data.new_batch_id]);
       const r = await fetch('/api/batches');
       rows = await r.json();
       buildPlatformDropdown();
+      buildDateDropdown();
       buildAuthorOptions();
+      currentPage = 1;
       applyFilters();
     } catch (err) {
       alert('Merge failed: ' + err.message);
       btn.disabled = false;
       btn.textContent = 'Merge selected';
+    }
+  }
+
+  function confirmCrossDateMerge() { proceedMerge(true); }
+  function cancelCrossDateMerge() {
+    document.getElementById('crossDateMergeOverlay').classList.remove('open');
+  }
+
+  // ── re-process ─────────────────────────────────────────────────
+  function enterReprocessMode() {
+    reprocessMode = true;
+    reprocessSelected.clear();
+    document.body.classList.add('reprocess-mode');
+    document.getElementById('rpBar').classList.add('active');
+    document.querySelectorAll('.detail-expand.open').forEach(r => r.classList.remove('open'));
+    document.querySelectorAll('.chevron.open').forEach(c => c.classList.remove('open'));
+    document.querySelectorAll('.batch-row.expanded').forEach(r => r.classList.remove('expanded'));
+    updateReprocessBar();
+  }
+
+  function exitReprocessMode() {
+    reprocessMode = false;
+    reprocessSelected.clear();
+    document.body.classList.remove('reprocess-mode');
+    document.getElementById('rpBar').classList.remove('active');
+    document.querySelectorAll('.reprocess-cb').forEach(cb => cb.checked = false);
+    document.querySelectorAll('.batch-row.rp-selected').forEach(r => r.classList.remove('rp-selected'));
+  }
+
+  function toggleReprocessSelect(batchId) {
+    const cb  = document.getElementById(`rp-${batchId}`);
+    const row = document.getElementById(`row-${batchId}`);
+    if (reprocessSelected.has(batchId)) {
+      reprocessSelected.delete(batchId);
+      if (cb)  cb.checked = false;
+      if (row) row.classList.remove('rp-selected');
+    } else {
+      reprocessSelected.add(batchId);
+      if (cb)  cb.checked = true;
+      if (row) row.classList.add('rp-selected');
+    }
+    updateReprocessBar();
+  }
+
+  function selectAllReprocess() {
+    document.querySelectorAll('#tbody .batch-row').forEach(row => {
+      const id = row.id.replace('row-', '');
+      if (!reprocessSelected.has(id)) {
+        reprocessSelected.add(id);
+        const cb = document.getElementById(`rp-${id}`);
+        if (cb) cb.checked = true;
+        row.classList.add('rp-selected');
+      }
+    });
+    updateReprocessBar();
+  }
+
+  function updateReprocessBar() {
+    const n = reprocessSelected.size;
+    document.getElementById('rpCount').textContent =
+      n === 0 ? 'Select batches to re-process' :
+      n === 1 ? '1 batch selected' : `${n} batches selected`;
+    document.getElementById('doReprocessBtn').disabled = n === 0;
+  }
+
+  function askConfirmReprocess() {
+    const n = reprocessSelected.size;
+    if (n === 0) return;
+    document.getElementById('rpConfirmMsg').innerHTML =
+      `This will clear all OCR data, platform tags, titles, gists, and markdown files for <strong>${n} batch${n !== 1 ? 'es' : ''}</strong>, then re-run the full pipeline from scratch.<br><br>This cannot be undone.`;
+    document.getElementById('rpConfirmOverlay').classList.add('open');
+  }
+
+  function cancelConfirmReprocess() {
+    document.getElementById('rpConfirmOverlay').classList.remove('open');
+  }
+
+  function openRpProgress() {
+    document.getElementById('rpProgressTitle').textContent = 'Re-processing';
+    document.getElementById('rpProgressCloseBtn').disabled = true;
+    document.getElementById('rpCloseBtn').disabled = true;
+    document.getElementById('rpLog').innerHTML = '';
+    ['rpStep0','rpStep1','rpStep2','rpStep3'].forEach(id => {
+      document.getElementById(id).className = 'rp-step';
+    });
+    document.getElementById('rpProgressOverlay').classList.add('open');
+  }
+
+  function closeRpProgress() {
+    document.getElementById('rpProgressOverlay').classList.remove('open');
+  }
+
+  function setRpStep(idx) {
+    ['rpStep0','rpStep1','rpStep2','rpStep3'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (i < idx)       el.className = 'rp-step done';
+      else if (i === idx) el.className = 'rp-step active';
+      else               el.className = 'rp-step';
+    });
+  }
+
+  function setRpStepError(idx) {
+    const ids = ['rpStep0','rpStep1','rpStep2','rpStep3'];
+    if (ids[idx]) document.getElementById(ids[idx]).className = 'rp-step error';
+  }
+
+  function rpLog(text, type) {
+    const log  = document.getElementById('rpLog');
+    const line = document.createElement('div');
+    line.className = 'rp-log-line' + (type ? ' ' + type : '');
+    line.textContent = text;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function enableRpClose() {
+    document.getElementById('rpProgressCloseBtn').disabled = false;
+    document.getElementById('rpCloseBtn').disabled = false;
+  }
+
+  function streamRpOcr(batchIdsParam) {
+    return new Promise((resolve, reject) => {
+      const es = new EventSource('/process/ocr/stream?batch_ids=' + encodeURIComponent(batchIdsParam));
+      es.onmessage = e => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.type === 'progress') {
+            rpLog(`[${msg.n}/${msg.total}] OCR: batch ${msg.batch_id}…`, 'dim');
+          } else if (msg.type === 'batch') {
+            if (msg.status === 'done') {
+              rpLog(`✓ [${msg.n}/${msg.total}] ${msg.batch_id} — ${msg.char_count} chars${msg.no_text ? ' (no text)' : ''}`, 'ok');
+            } else {
+              rpLog(`✗ [${msg.n}/${msg.total}] ${msg.batch_id} — ${msg.error}`, 'err');
+            }
+          } else if (msg.type === 'done') {
+            es.close();
+            rpLog(`✓ OCR complete: ${msg.processed} processed, ${msg.errors} error${msg.errors !== 1 ? 's' : ''}`, 'ok');
+            resolve();
+          } else if (msg.type === 'error') {
+            es.close();
+            reject(new Error(msg.message || msg.error || 'OCR stream error'));
+          }
+        } catch (err) { es.close(); reject(err); }
+      };
+      es.onerror = () => { es.close(); reject(new Error('OCR stream disconnected')); };
+    });
+  }
+
+  function streamRpLlm(batchIdsParam) {
+    return new Promise((resolve, reject) => {
+      const es = new EventSource('/process/generate-text/stream?batch_ids=' + encodeURIComponent(batchIdsParam));
+      es.onmessage = e => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.type === 'progress') {
+            rpLog(`[${msg.n}/${msg.total}] LLM: batch ${msg.batch_id}…`, 'dim');
+          } else if (msg.type === 'batch') {
+            if (msg.status === 'done') {
+              rpLog(`✓ [${msg.n}/${msg.total}] ${msg.batch_id} — "${msg.title || '?'}"`, 'ok');
+            } else {
+              rpLog(`✗ [${msg.n}/${msg.total}] ${msg.batch_id} — ${msg.error}`, 'err');
+            }
+          } else if (msg.type === 'done') {
+            es.close();
+            rpLog(`✓ LLM complete: ${msg.processed} processed, ${msg.errors} error${msg.errors !== 1 ? 's' : ''}`, 'ok');
+            resolve();
+          } else if (msg.type === 'error') {
+            es.close();
+            reject(new Error(msg.message || msg.error || 'LLM stream error'));
+          }
+        } catch (err) { es.close(); reject(err); }
+      };
+      es.onerror = () => { es.close(); reject(new Error('LLM stream disconnected')); };
+    });
+  }
+
+  async function runReprocess() {
+    const ids = [...reprocessSelected];
+    if (!ids.length) return;
+
+    cancelConfirmReprocess();
+    exitReprocessMode();
+    openRpProgress();
+
+    const batchIdsParam = ids.join(',');
+
+    try {
+      // Step 0: clear
+      setRpStep(0);
+      rpLog(`Clearing data for ${ids.length} batch${ids.length !== 1 ? 'es' : ''}…`);
+      const clearRes  = await fetch('/api/batches/reprocess/prepare', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ batch_ids: ids }),
+      });
+      const clearData = await clearRes.json();
+      if (!clearRes.ok) throw new Error(clearData.detail || 'clear failed');
+      const mdNote = clearData.md_deleted
+        ? `, ${clearData.md_deleted} file${clearData.md_deleted !== 1 ? 's' : ''} deleted`
+        : '';
+      rpLog(`✓ ${clearData.prepared} batch${clearData.prepared !== 1 ? 'es' : ''} cleared${mdNote}`, 'ok');
+
+      // Step 1: OCR
+      setRpStep(1);
+      rpLog('Starting OCR…');
+      await streamRpOcr(batchIdsParam);
+
+      // Step 2: Platform
+      setRpStep(2);
+      rpLog('Classifying platforms…');
+      const platRes  = await fetch('/process/identify-platform?batch_ids=' + encodeURIComponent(batchIdsParam), { method: 'POST' });
+      const platData = await platRes.json();
+      if (!platRes.ok) throw new Error(platData.detail || 'platform classification failed');
+      rpLog(`✓ ${platData.classified} batch${platData.classified !== 1 ? 'es' : ''} classified`, 'ok');
+
+      // Step 3: LLM
+      setRpStep(3);
+      rpLog('Running LLM…');
+      await streamRpLlm(batchIdsParam);
+
+      // Done
+      ['rpStep0','rpStep1','rpStep2','rpStep3'].forEach(id => {
+        document.getElementById(id).className = 'rp-step done';
+      });
+      document.getElementById('rpProgressTitle').textContent = 'Re-processing complete';
+      rpLog('✓ All done! Reloading table…', 'ok');
+
+      const r = await fetch('/api/batches');
+      rows = await r.json();
+      buildPlatformDropdown();
+      buildDateDropdown();
+      buildAuthorOptions();
+      currentPage = 1;
+      applyFilters();
+
+    } catch (err) {
+      const activeIdx = ['rpStep0','rpStep1','rpStep2','rpStep3']
+        .findIndex(id => document.getElementById(id).classList.contains('active'));
+      if (activeIdx >= 0) setRpStepError(activeIdx);
+      rpLog(`✗ Error: ${err.message}`, 'err');
+    } finally {
+      enableRpClose();
     }
   }
 
@@ -1362,15 +2719,14 @@
       <tr id="row-${r.batch_id}" class="batch-row" onclick="handleRowClick('${r.batch_id}')">
         <td class="col-chevron">
           <input type="checkbox" class="merge-cb" id="cb-${r.batch_id}" onclick="event.stopPropagation()" onchange="toggleMergeSelect('${r.batch_id}')">
+          <input type="checkbox" class="reprocess-cb" id="rp-${r.batch_id}" onclick="event.stopPropagation()" onchange="toggleReprocessSelect('${r.batch_id}')">
           <span class="chevron" id="chev-${r.batch_id}">›</span>
         </td>
         <td class="col-platform" id="plat-${r.batch_id}">${platCell}</td>
         <td class="col-title"    id="title-${r.batch_id}">${trunc(r.title)}</td>
         <td class="col-gist"     id="gist-${r.batch_id}">${wrapText(r.gist)}</td>
-        <td class="col-images">${imageCount(r.image_paths)}</td>
         <td class="col-md"       id="md-${r.batch_id}">${mdCellHtml}</td>
-        <td class="col-author" id="author-${r.batch_id}"><span class="trunc" title="${r.author || ''}">${r.author ? r.author : '<span class="dim">—</span>'}</span></td>
-        <td class="col-date">${fmtDate(r.processed_at)}</td>
+        <td class="col-author" id="author-${r.batch_id}"><span class="clamp3" title="${r.author || ''}">${r.author ? r.author : '<span class="dim">—</span>'}</span></td>
         <td class="col-actions" onclick="event.stopPropagation()">
           <button class="act-btn btn-reclassify" id="rcl-${r.batch_id}"
                   onclick="askReclassify('${r.batch_id}')"
@@ -1384,11 +2740,24 @@
         </td>
       </tr>
       <tr class="detail-expand" id="detail-${r.batch_id}">
-        <td colspan="9">
+        <td colspan="7">
           <div class="detail-strip">
             <div class="detail-kv">
               <span class="detail-key">Batch ID</span>
               <span class="mono">${r.batch_id}</span>
+              <button class="copy-id-btn" title="Copy batch ID" onclick="event.stopPropagation();copyBatchId(this,'${r.batch_id}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            </div>
+            <div class="detail-kv">
+              <span class="detail-key">Snapshot date</span>
+              <span>${r.snapshot_date ? fmtSnapshotDate(r.snapshot_date) : '<span class="dim">—</span>'}</span>
+            </div>
+            <div class="detail-kv">
+              <span class="detail-key">Processed at</span>
+              ${fmtDate(r.processed_at)}
+            </div>
+            <div class="detail-kv mobile-only">
+              <span class="detail-key">Author</span>
+              <span>${r.author || '<span class="dim">—</span>'}</span>
             </div>
             <div class="detail-kv">
               <span class="detail-key">JSON</span>
@@ -1424,16 +2793,19 @@
       const res = await fetch('/api/batches');
       rows = await res.json();
       document.getElementById('loading').style.display = 'none';
-      document.getElementById('tableCard').style.display = 'block';
-      document.getElementById('batchActions').style.display = 'flex';
+      document.getElementById('tableCard').style.display = 'flex';
+      document.getElementById('btnReclassifyAll').style.display = '';
+      document.getElementById('btnSmartMerge').style.display = '';
+      document.getElementById('btnReprocess').style.display = '';
       document.getElementById('filterBar').style.display = 'flex';
       buildPlatformDropdown();
+      buildDateDropdown();
       buildAuthorOptions();
       applyFilters();
       document.getElementById('searchInput').addEventListener('input', e => {
         filterText = e.target.value.trim();
         clearTimeout(searchTimer);
-        searchTimer = setTimeout(applyFilters, 250);
+        searchTimer = setTimeout(() => doFtsSearch(filterText), 300);
       });
     } catch (err) {
       document.getElementById('loading').textContent = 'Failed to load: ' + err.message;
@@ -1450,6 +2822,36 @@
     });
   }
 
+  // ── merge banner helpers ────────────────────────────────────────
+  function showMergeBanner(statusText, batchIds) {
+    const banner = document.getElementById('mergeBanner');
+    const copyIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const idsHtml = batchIds.length
+      ? `<div class="merge-banner-ids">${batchIds.map((id, i) => `
+          <div class="merge-id-row">
+            <span class="merge-id-label">New batch${batchIds.length > 1 ? ' ' + (i + 1) : ''}</span>
+            <span class="merge-id-val">${id}</span>
+            <button class="copy-id-btn" title="Copy batch ID" onclick="copyBatchId(this,'${id}')">${copyIcon}</button>
+          </div>`).join('')}
+        </div>`
+      : '';
+    banner.innerHTML = `
+      <span>✓ ${statusText} <a href="/process">Go to Process</a> and run steps 3–5 to reprocess.</span>
+      ${idsHtml}`;
+    banner.classList.add('show');
+  }
+
+  async function copyBatchId(btn, id) {
+    try {
+      await navigator.clipboard.writeText(id);
+      const icon = btn.innerHTML;
+      btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      setTimeout(() => btn.innerHTML = icon, 1600);
+    } catch {
+      btn.title = 'Copy failed — try manually';
+    }
+  }
+
   // ── batch actions ───────────────────────────────────────────────
   async function reclassifyAll() {
     const btn = document.getElementById('btnReclassifyAll');
@@ -1462,15 +2864,128 @@
       const r = await fetch('/api/batches');
       rows = await r.json();
       buildPlatformDropdown();
+      buildDateDropdown();
       buildAuthorOptions();
+      currentPage = 1;
       applyFilters();
       btn.textContent = `Done — ${data.reclassified} reclassified`;
-      setTimeout(() => { btn.textContent = 'Auto reclassify all batches'; }, 3000);
+      setTimeout(() => { btn.textContent = 'Reclassify — Platform'; }, 3000);
     } catch (err) {
-      alert('Reclassify all failed: ' + err.message);
-      btn.textContent = 'Auto reclassify all batches';
+      alert('Reclassify failed: ' + err.message);
+      btn.textContent = 'Reclassify — Platform';
     } finally {
       btn.disabled = false;
+    }
+  }
+
+  // ── reclassify — platform modal ────────────────────────────────
+  function openReclassifyPlatformModal() {
+    // populate specific-platform checkboxes from loaded rows
+    const platforms = [...new Set(
+      rows.flatMap(r => { try { return JSON.parse(r.platform || '[]'); } catch { return []; } })
+    )].filter(p => p && p !== 'unknown').sort();
+    document.getElementById('rclPlatCheckboxes').innerHTML = platforms.length
+      ? platforms.map(p =>
+          `<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#1e293b;cursor:pointer;padding:2px 0">
+            <input type="checkbox" value="${p}" style="accent-color:#4f46e5;width:14px;height:14px;flex-shrink:0;cursor:pointer">
+            ${p}
+          </label>`
+        ).join('')
+      : '<span style="font-size:12px;color:#94a3b8">No platform data yet</span>';
+
+    const resultEl = document.getElementById('rclPlatResult');
+    resultEl.style.display = 'none';
+    resultEl.style.background = '';
+    resultEl.style.borderColor = '';
+    document.getElementById('rclPlatResultMsg').style.color = '';
+    document.getElementById('rclPlatBreakdown').style.display = 'none';
+    document.getElementById('rclPlatOptions').querySelectorAll('.rcl-mode-btn').forEach(b => {
+      b.disabled = false;
+      b.style.opacity = '';
+    });
+    document.getElementById('rclPlatOverlay').classList.add('open');
+  }
+
+  function closeReclassifyPlatformModal() {
+    document.getElementById('rclPlatOverlay').classList.remove('open');
+  }
+
+  function rclPlatOverlayClick(e) {
+    if (e.target === document.getElementById('rclPlatOverlay')) closeReclassifyPlatformModal();
+  }
+
+  async function runReclassifyPlatform(mode, btn) {
+    let platforms = [];
+    if (mode === 'specific') {
+      platforms = [...document.querySelectorAll('#rclPlatCheckboxes input:checked')].map(cb => cb.value);
+      if (!platforms.length) {
+        document.getElementById('rclPlatCheckboxes').style.outline = '2px solid #fca5a5';
+        setTimeout(() => document.getElementById('rclPlatCheckboxes').style.outline = '', 1200);
+        return;
+      }
+    }
+
+    const allBtns = document.getElementById('rclPlatOptions').querySelectorAll('.rcl-mode-btn');
+    allBtns.forEach(b => { b.disabled = true; b.style.opacity = '0.45'; });
+    btn.style.opacity = '1';
+    const origHTML = btn.querySelector('strong').textContent;
+    btn.querySelector('strong').textContent = 'Running…';
+
+    try {
+      const res = await fetch('/api/batches/reclassify-platform', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, platforms }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'error');
+
+      const label = mode === 'unknown' ? 'unknown batches'
+                  : mode === 'multi'   ? 'ambiguous batches'
+                  : platforms.map(p => `"${p}"`).join(' / ') + ' batches';
+      const msg = data.matched === 0
+        ? `No ${label} found.`
+        : `${data.reclassified} of ${data.matched} ${label} reclassified.`;
+      document.getElementById('rclPlatResultMsg').textContent = msg;
+
+      const bdEl = document.getElementById('rclPlatBreakdown');
+      if (data.breakdown && Object.keys(data.breakdown).length && data.reclassified > 0) {
+        const maxCount = Math.max(...Object.values(data.breakdown));
+        bdEl.innerHTML = Object.entries(data.breakdown).map(([plat, count]) => {
+          const pct = Math.round(count / maxCount * 100);
+          const col = PLAT_COLOURS[plat] || '#94a3b8';
+          return `<div style="display:grid;grid-template-columns:90px 1fr 28px;align-items:center;gap:8px;font-size:12px">
+            <span style="text-align:right;font-weight:600;color:#475569">${plat}</span>
+            <div style="background:#dcfce7;border-radius:99px;height:7px;overflow:hidden">
+              <div style="width:${pct}%;height:100%;border-radius:99px;background:${col}"></div>
+            </div>
+            <span style="color:#166534;font-weight:700;text-align:right">${count}</span>
+          </div>`;
+        }).join('');
+        bdEl.style.display = 'flex';
+      } else {
+        bdEl.style.display = 'none';
+      }
+
+      document.getElementById('rclPlatResult').style.display = 'block';
+
+      // refresh table data silently
+      const r = await fetch('/api/batches');
+      rows = await r.json();
+      buildPlatformDropdown();
+      buildDateDropdown();
+      buildAuthorOptions();
+      currentPage = 1;
+      applyFilters();
+    } catch (err) {
+      document.getElementById('rclPlatResultMsg').textContent = 'Error: ' + err.message;
+      document.getElementById('rclPlatResult').style.display = 'block';
+      document.getElementById('rclPlatResult').style.background = '#fef2f2';
+      document.getElementById('rclPlatResult').style.borderColor = '#fecaca';
+      document.getElementById('rclPlatResultMsg').style.color = '#dc2626';
+    } finally {
+      btn.querySelector('strong').textContent = origHTML;
+      allBtns.forEach(b => { b.disabled = false; b.style.opacity = ''; });
     }
   }
 
@@ -1697,15 +3212,252 @@
     document.getElementById('mdOverlay').classList.remove('open');
   }
 
+  // ── smart merge ────────────────────────────────────────────────
+  const smSelectedPairs = new Map(); // key: "id_a|id_b", value: {batch_id_a, batch_id_b}
+
+  function fmtSnapDate(d) {
+    if (!d) return '';
+    return new Date(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8))
+      .toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+  }
+
+  function renderPairCard(p, tier) {
+    const key = p.batch_id_a + '|' + p.batch_id_b;
+    const rawScore = p.score ?? p.title_score ?? 0;
+    const pct = Math.round(rawScore * 100) + '%';
+    const badgeLabel = tier === 'series' ? `Title ${pct}` : pct;
+    const badgeCls = tier === 'high' ? 'sm-score-high'
+                   : tier === 'series' ? 'sm-score-series'
+                   : 'sm-score-review';
+    const dateA = fmtSnapDate(p.snapshot_date_a);
+    const dateB = fmtSnapDate(p.snapshot_date_b);
+    const esc = s => (s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    return `
+      <div class="sm-pair" id="sm-pair-${key}" onclick="toggleSmPair('${key}', '${p.batch_id_a}', '${p.batch_id_b}')">
+        <input type="checkbox" id="sm-cb-${key}" onclick="event.stopPropagation()"
+               onchange="toggleSmPair('${key}', '${p.batch_id_a}', '${p.batch_id_b}')">
+        <div class="sm-pair-info">
+          <div class="sm-batch">
+            <div class="sm-batch-title" title="${esc(p.title_a)}">${p.title_a || '(no title)'}</div>
+            ${dateA ? `<div class="sm-batch-date">${dateA}</div>` : ''}
+          </div>
+          <span class="sm-arrow">↔</span>
+          <span class="sm-score-badge ${badgeCls}">${badgeLabel}</span>
+          <span class="sm-arrow">↔</span>
+          <div class="sm-batch" style="text-align:right">
+            <div class="sm-batch-title" title="${esc(p.title_b)}">${p.title_b || '(no title)'}</div>
+            ${dateB ? `<div class="sm-batch-date">${dateB}</div>` : ''}
+          </div>
+        </div>
+        <button class="sm-compare-btn"
+          data-batch-a="${p.batch_id_a}" data-title-a="${esc(p.title_a)}"
+          data-batch-b="${p.batch_id_b}" data-title-b="${esc(p.title_b)}"
+          onclick="event.stopPropagation();openCompareFromBtn(this)">Compare</button>
+      </div>`;
+  }
+
+  function openCompareFromBtn(btn) {
+    openCompare(
+      btn.dataset.batchA, btn.dataset.titleA || '(no title)',
+      btn.dataset.batchB, btn.dataset.titleB || '(no title)'
+    );
+  }
+
+  function toggleSmPair(key, id_a, id_b) {
+    const cb  = document.getElementById('sm-cb-' + key);
+    const card = document.getElementById('sm-pair-' + key);
+    if (smSelectedPairs.has(key)) {
+      smSelectedPairs.delete(key);
+      if (cb) cb.checked = false;
+      card.classList.remove('selected');
+    } else {
+      smSelectedPairs.set(key, { batch_id_a: id_a, batch_id_b: id_b });
+      if (cb) cb.checked = true;
+      card.classList.add('selected');
+    }
+    updateSmFooter();
+  }
+
+  function updateSmFooter() {
+    const n = smSelectedPairs.size;
+    const btn = document.getElementById('smMergeBtn');
+    btn.disabled = n === 0;
+    btn.textContent = n === 0 ? 'Merge selected'
+      : `Merge ${n} selected pair${n !== 1 ? 's' : ''}`;
+  }
+
+  async function openSmartMerge() {
+    smSelectedPairs.clear();
+    document.getElementById('smScanState').style.display = 'flex';
+    document.getElementById('smResults').style.display = 'none';
+    document.getElementById('smMergeBtn').disabled = true;
+    document.getElementById('smMergeBtn').textContent = 'Merge selected';
+    document.getElementById('smOverlay').classList.add('open');
+
+    const total = rows.length;
+    document.getElementById('smScanMsg').textContent = `Scanning ${total} batch${total !== 1 ? 'es' : ''}…`;
+
+    try {
+      const res  = await fetch('/api/batches/smart-merge-candidates');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'scan failed');
+      renderSmartMergeResults(data);
+    } catch (err) {
+      document.getElementById('smScanMsg').textContent = 'Scan failed: ' + err.message;
+    }
+  }
+
+  function renderSmartMergeResults(data) {
+    document.getElementById('smScanState').style.display = 'none';
+    document.getElementById('smResults').style.display = '';
+
+    const total = data.total_batches_scanned;
+    const series = data.same_series || [];
+    const found = data.high_confidence.length + data.review.length + series.length;
+    document.getElementById('smSummary').textContent =
+      `Scanned ${total} batch${total !== 1 ? 'es' : ''} · Found ${found} potential duplicate pair${found !== 1 ? 's' : ''}`;
+
+    if (data.high_confidence.length) {
+      document.getElementById('smHighSection').style.display = '';
+      document.getElementById('smHighPairs').innerHTML =
+        data.high_confidence.map(p => renderPairCard(p, 'high')).join('');
+    }
+    if (data.review.length) {
+      document.getElementById('smReviewSection').style.display = '';
+      document.getElementById('smReviewPairs').innerHTML =
+        data.review.map(p => renderPairCard(p, 'review')).join('');
+    }
+    if (series.length) {
+      document.getElementById('smSeriesSection').style.display = '';
+      document.getElementById('smSeriesPairs').innerHTML =
+        series.map(p => renderPairCard(p, 'series')).join('');
+    }
+    document.getElementById('smEmpty').style.display = found === 0 ? '' : 'none';
+  }
+
+  function closeSmartMerge() {
+    document.getElementById('smOverlay').classList.remove('open');
+    document.getElementById('smHighSection').style.display = 'none';
+    document.getElementById('smReviewSection').style.display = 'none';
+    document.getElementById('smSeriesSection').style.display = 'none';
+    smSelectedPairs.clear();
+  }
+
+  function smOverlayClick(e) {
+    if (e.target === document.getElementById('smOverlay')) closeSmartMerge();
+  }
+
+  function doSmartMerge() {
+    const n = smSelectedPairs.size;
+    if (n === 0) return;
+    document.getElementById('smConfirmMsg').textContent =
+      `Merging ${n} pair${n !== 1 ? 's' : ''} will delete ${n * 2} batches and reprocess them. This cannot be undone.`;
+    document.getElementById('smConfirmOverlay').classList.add('open');
+  }
+
+  function cancelSmartMergeConfirm() {
+    document.getElementById('smConfirmOverlay').classList.remove('open');
+  }
+
+  // ── compare ────────────────────────────────────────────────────
+  async function openCompare(batchIdA, titleA, batchIdB, titleB) {
+    document.getElementById('compareTitleA').textContent = titleA;
+    document.getElementById('compareTitleB').textContent = titleB;
+    document.getElementById('compareContentA').innerHTML = '<span class="compare-loading">Loading…</span>';
+    document.getElementById('compareContentB').innerHTML = '<span class="compare-loading">Loading…</span>';
+    document.getElementById('compareOverlay').classList.add('open');
+
+    const [resA, resB] = await Promise.all([
+      fetch(`/api/batches/${batchIdA}/md`),
+      fetch(`/api/batches/${batchIdB}/md`),
+    ]);
+
+    async function renderCol(res, elId) {
+      const el = document.getElementById(elId);
+      try {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'error');
+        el.innerHTML = marked.parse(data.content);
+      } catch (err) {
+        el.innerHTML = `<span class="compare-error">Could not load: ${err.message}</span>`;
+      }
+    }
+
+    await Promise.all([
+      renderCol(resA, 'compareContentA'),
+      renderCol(resB, 'compareContentB'),
+    ]);
+  }
+
+  function closeCompare() {
+    document.getElementById('compareOverlay').classList.remove('open');
+  }
+
+  function compareOverlayClick(e) {
+    if (e.target === document.getElementById('compareOverlay')) closeCompare();
+  }
+
+  async function confirmSmartMerge() {
+    document.getElementById('smConfirmOverlay').classList.remove('open');
+    const pairs = [...smSelectedPairs.values()];
+    closeSmartMerge();
+    const mergedIds = new Set();
+    const newBatchIds = [];
+    let mergeCount = 0;
+
+    for (const pair of pairs) {
+      if (mergedIds.has(pair.batch_id_a) || mergedIds.has(pair.batch_id_b)) continue;
+      try {
+        const res = await fetch('/api/batches/merge', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ batch_ids: [pair.batch_id_a, pair.batch_id_b], bypass_date_check: true }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'merge failed');
+        mergedIds.add(pair.batch_id_a);
+        mergedIds.add(pair.batch_id_b);
+        newBatchIds.push(data.new_batch_id);
+        mergeCount++;
+      } catch (err) {
+        alert('Merge failed: ' + err.message);
+      }
+    }
+
+    if (mergeCount > 0) {
+      showMergeBanner(
+        `${mergeCount} duplicate pair${mergeCount !== 1 ? 's' : ''} merged.`,
+        newBatchIds
+      );
+      const r = await fetch('/api/batches');
+      rows = await r.json();
+      buildPlatformDropdown();
+      buildDateDropdown();
+      buildAuthorOptions();
+      currentPage = 1;
+      applyFilters();
+    }
+  }
+
   document.addEventListener('click', e => {
     if (!document.getElementById('platDropdown').contains(e.target)) closePlatDropdown();
+    const dd = document.getElementById('dateDropdown');
+    if (dd && !dd.contains(e.target)) closeDateDropdown();
+    if (!document.getElementById('authDropdown').contains(e.target)) closeAuthDropdown();
+    if (!document.getElementById('sizeDropdown').contains(e.target)) closeSizeDropdown();
   });
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (document.getElementById('compareOverlay').classList.contains('open')) {
+        closeCompare(); return;
+      }
       cancelReclassify();
       cancelRetitle();
       cancelRegenerate();
+      cancelConfirmReprocess();
+      cancelSmartMergeConfirm();
+      closeSmartMerge();
       closeMdDirect();
       closeImgDirect();
     }
@@ -1716,6 +3468,200 @@
   });
 
   load();
+
+  // ── stats panel ─────────────────────────────────────────────────
+  let statsLoaded      = false;
+  let statsServerData  = null;   // raw data from /api/stats
+  let statsActiveFilter = null;  // { type: 'platform'|'author', value: string } or null
+
+  const PLAT_COLOURS = {
+    instagram:'#db2777', linkedin:'#1d4ed8', web:'#059669', youtube:'#dc2626',
+    twitter:'#0369a1', reddit:'#c2410c', discord:'#5b21b6', telegram:'#155e75',
+    whatsapp:'#166534', substack:'#854d0e', medium:'#334155', pinterest:'#9f1239',
+    email:'#134e4a', resume:'#3730a3', unknown:'#94a3b8',
+  };
+
+  function toggleStats() {
+    const panel = document.getElementById('statsPanel');
+    const btn   = document.getElementById('btnStats');
+    const open  = panel.classList.toggle('open');
+    btn.classList.toggle('active', open);
+    btn.textContent = open ? 'Stats ▾' : 'Stats ▸';
+    if (open && !statsLoaded) loadStats();
+  }
+
+  // compute stats object from a subset of the rows array (client-side)
+  function computeStatsFromRows(subset) {
+    const total_batches = subset.length;
+    const total_images  = subset.reduce((sum, r) => {
+      try { return sum + JSON.parse(r.image_paths || '[]').length; } catch { return sum; }
+    }, 0);
+
+    const platMap = {};
+    subset.forEach(r => {
+      try {
+        const tags = JSON.parse(r.platform || '["unknown"]');
+        (Array.isArray(tags) ? tags : [tags]).forEach(t => { platMap[t] = (platMap[t] || 0) + 1; });
+      } catch { platMap['unknown'] = (platMap['unknown'] || 0) + 1; }
+    });
+    const platforms = Object.entries(platMap)
+      .map(([platform, count]) => ({ platform, count }))
+      .sort((a, b) => b.count - a.count);
+
+    const monthMap = {};
+    subset.forEach(r => {
+      if (r.processed_at) {
+        const m = r.processed_at.slice(0, 7);
+        monthMap[m] = (monthMap[m] || 0) + 1;
+      }
+    });
+    const by_month = Object.entries(monthMap)
+      .map(([month, count]) => ({ month, count }))
+      .sort((a, b) => a.month.localeCompare(b.month));
+
+    const authMap = {};
+    subset.forEach(r => {
+      if (r.author && r.author.trim()) authMap[r.author] = (authMap[r.author] || 0) + 1;
+    });
+    const top_authors = Object.entries(authMap)
+      .map(([author, count]) => ({ author, count }))
+      .sort((a, b) => b.count - a.count).slice(0, 10);
+
+    return { total_batches, total_images, platforms, by_month, top_authors };
+  }
+
+  function renderStats(data, activeFilter) {
+    document.getElementById('stTotal').textContent     = data.total_batches.toLocaleString();
+    document.getElementById('stImages').textContent    = data.total_images.toLocaleString();
+    document.getElementById('stPlatforms').textContent = data.platforms.length;
+
+    // filter chip
+    const chip = document.getElementById('statsFilterChip');
+    if (activeFilter) {
+      chip.style.display = 'flex';
+      chip.querySelector('.stats-chip-label').textContent =
+        (activeFilter.type === 'platform' ? 'Platform: ' : 'Author: ') + activeFilter.value;
+    } else {
+      chip.style.display = 'none';
+    }
+
+    // platform bars
+    const maxP = Math.max(1, ...data.platforms.map(p => p.count));
+    document.getElementById('statsPlatBars').innerHTML = data.platforms.map(p => {
+      const pct    = Math.round(p.count / maxP * 100);
+      const col    = PLAT_COLOURS[p.platform] || '#94a3b8';
+      const active = activeFilter?.type === 'platform' && activeFilter.value === p.platform;
+      return `<div class="plat-bar-row ${active ? 'stats-active' : ''}"
+                   onclick="clickStatPlatform('${p.platform}')" title="Filter to ${p.platform}">
+        <div class="plat-bar-label">${p.platform}</div>
+        <div class="plat-bar-track"><div class="plat-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+        <div class="plat-bar-count">${p.count}</div>
+      </div>`;
+    }).join('');
+
+    // top authors
+    const authEl = document.getElementById('statsAuthors');
+    if (!data.top_authors.length) {
+      authEl.innerHTML = '<span style="font-size:12px;color:#94a3b8">No author data</span>';
+      document.getElementById('statsAuthorsDiv').style.display = 'none';
+    } else {
+      document.getElementById('statsAuthorsDiv').style.display = '';
+      const maxA = Math.max(1, ...data.top_authors.map(a => a.count));
+      authEl.innerHTML = data.top_authors.map(a => {
+        const pct    = Math.round(a.count / maxA * 100);
+        const active = activeFilter?.type === 'author' && activeFilter.value === a.author;
+        return `<div class="author-row ${active ? 'stats-active' : ''}"
+                     onclick="clickStatAuthor('${a.author.replace(/'/g, "\\'")}')" title="Filter to ${a.author}">
+          <div class="author-name">${a.author}</div>
+          <div class="author-bar-track"><div class="author-bar-fill" style="width:${pct}%"></div></div>
+          <div class="author-count">${a.count}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // activity by month — inline SVG
+    const actEl = document.getElementById('statsActivity');
+    if (!data.by_month.length) {
+      actEl.innerHTML = '<span style="font-size:12px;color:#94a3b8">No activity data yet</span>';
+    } else {
+      const BAR_W = 28, GAP = 6, H = 72, LABEL_H = 18;
+      const maxM = Math.max(1, ...data.by_month.map(m => m.count));
+      const W    = data.by_month.length * (BAR_W + GAP) - GAP;
+      const bars = data.by_month.map((m, i) => {
+        const bh  = Math.max(2, Math.round(m.count / maxM * H));
+        const x   = i * (BAR_W + GAP);
+        const y   = H - bh;
+        const lbl = m.month.slice(2);
+        return `<rect x="${x}" y="${y}" width="${BAR_W}" height="${bh}" rx="3" fill="#a5b4fc"/>
+                <text x="${x + BAR_W/2}" y="${H + 13}" text-anchor="middle" font-size="9" fill="#94a3b8">${lbl}</text>
+                <title>${m.month}: ${m.count}</title>`;
+      }).join('');
+      actEl.innerHTML =
+        `<svg width="${W}" height="${H + LABEL_H}" viewBox="0 0 ${W} ${H + LABEL_H}" xmlns="http://www.w3.org/2000/svg">${bars}</svg>`;
+    }
+  }
+
+  async function loadStats() {
+    try {
+      const data = await fetch('/api/stats').then(r => r.json());
+      statsServerData = data;
+      statsLoaded = true;
+      renderStats(data, null);
+    } catch(e) {
+      document.getElementById('statsPanel').querySelector('.stats-inner').innerHTML =
+        `<span style="font-size:13px;color:#ef4444">Failed to load stats</span>`;
+    }
+  }
+
+  function clickStatPlatform(plat) {
+    if (statsActiveFilter?.type === 'platform' && statsActiveFilter.value === plat) {
+      clearStatsFilter();
+      return;
+    }
+    statsActiveFilter = { type: 'platform', value: plat };
+    const subset = rows.filter(r => {
+      try { return JSON.parse(r.platform || '[]').includes(plat); } catch { return false; }
+    });
+    renderStats(computeStatsFromRows(subset), statsActiveFilter);
+    // sync browse table
+    filterPlatforms = new Set([plat]);
+    document.querySelectorAll('#platDropdownPanel input[type=checkbox]').forEach(cb => {
+      cb.checked = cb.value === plat;
+    });
+    updatePlatLabel();
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function clickStatAuthor(author) {
+    if (statsActiveFilter?.type === 'author' && statsActiveFilter.value === author) {
+      clearStatsFilter();
+      return;
+    }
+    statsActiveFilter = { type: 'author', value: author };
+    const subset = rows.filter(r => r.author === author);
+    renderStats(computeStatsFromRows(subset), statsActiveFilter);
+    // sync browse table
+    filterAuthor = new Set([author]);
+    updateAuthLabel();
+    filterAuthList('');
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function clearStatsFilter() {
+    statsActiveFilter = null;
+    renderStats(statsServerData, null);
+    // reset browse filters that stats set
+    filterPlatforms.clear();
+    document.querySelectorAll('#platDropdownPanel input[type=checkbox]').forEach(cb => cb.checked = false);
+    updatePlatLabel();
+    filterAuthor.clear();
+    updateAuthLabel();
+    filterAuthList('');
+    currentPage = 1;
+    applyFilters();
+  }
 </script>
 
 </body>

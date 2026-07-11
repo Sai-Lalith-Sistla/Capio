@@ -224,6 +224,143 @@
       font-size: 14px;
     }
 
+    /* ── delete-by-id section ─────────────────────────────────────── */
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 2px;
+    }
+    .section-sub {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+
+    .id-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .id-input {
+      flex: 1;
+      padding: 9px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: #1e293b;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .id-input:focus { border-color: #818cf8; }
+    .id-input.error { border-color: #ef4444; }
+
+    .btn-lookup {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    .btn-lookup:hover:not(:disabled) { background: #e2e8f0; }
+
+    .preview-panel {
+      display: none;
+      margin-top: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .preview-head {
+      background: #f8fafc;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .preview-title {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.4;
+    }
+    .platform-badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+    .preview-body {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .preview-row {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      align-items: baseline;
+    }
+    .preview-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      width: 80px;
+      flex-shrink: 0;
+    }
+    .preview-val { color: #334155; }
+    .preview-val.mono { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; color: #475569; }
+    .preview-files {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .preview-file {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      padding: 14px 18px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .btn-cancel-preview {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .btn-cancel-preview:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-delete-batch {
+      background: #ef4444;
+      color: white;
+    }
+    .btn-delete-batch:hover:not(:disabled) { background: #dc2626; }
+
+    #deleteByIdBanner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    #deleteByIdBanner.info    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    #deleteByIdBanner.success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    #deleteByIdBanner.error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
     @media (max-width: 400px) {
       .stat-bar { flex-direction: column; }
     }
@@ -313,6 +450,52 @@
 
   </div><!-- /content -->
 </main>
+
+<!-- ── Delete by Batch ID (always visible, independent of scan) ── -->
+<div style="max-width:720px; margin: 0 auto 60px; padding: 0 20px;">
+  <div class="card" style="padding: 22px 24px;">
+    <div class="section-title">Delete Batch by ID</div>
+    <div class="section-sub">Permanently remove a batch — images from inbox, archive file, and all database records.</div>
+
+    <div class="id-row">
+      <input id="batchIdInput" class="id-input" type="text"
+             placeholder="Paste full batch UUID here…"
+             oninput="clearPreview()" />
+      <button class="btn-lookup" onclick="lookupBatch()">Look up</button>
+    </div>
+
+    <div class="preview-panel" id="previewPanel">
+      <div class="preview-head">
+        <div class="preview-title" id="pvTitle">—</div>
+        <div class="platform-badge" id="pvPlatform"></div>
+      </div>
+      <div class="preview-body">
+        <div class="preview-row">
+          <span class="preview-label">Gist</span>
+          <span class="preview-val" id="pvGist">—</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-label">Author</span>
+          <span class="preview-val" id="pvAuthor">—</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-label">Archive</span>
+          <span class="preview-val mono" id="pvMd">—</span>
+        </div>
+        <div class="preview-row" style="align-items:flex-start">
+          <span class="preview-label">Images</span>
+          <div class="preview-files" id="pvFiles"></div>
+        </div>
+      </div>
+      <div class="preview-actions">
+        <button class="btn-cancel-preview" onclick="clearPreview()">Cancel</button>
+        <button class="btn-delete-batch" id="btnDeleteBatch" onclick="deleteBatch()">Delete this batch</button>
+      </div>
+    </div>
+
+    <div id="deleteByIdBanner"></div>
+  </div>
+</div>
 
 <script>
   let lastData = null;
@@ -429,6 +612,99 @@
 
   // auto-scan on load
   scan();
+
+  // ── Delete by Batch ID ──────────────────────────────────────────────────────
+
+  let _previewedBatchId = null;
+
+  function clearPreview() {
+    _previewedBatchId = null;
+    document.getElementById('previewPanel').style.display = 'none';
+    document.getElementById('deleteByIdBanner').style.display = 'none';
+    document.getElementById('batchIdInput').classList.remove('error');
+  }
+
+  function showDeleteBanner(type, html) {
+    const b = document.getElementById('deleteByIdBanner');
+    b.className = type;
+    b.innerHTML = html;
+    b.style.display = 'block';
+  }
+
+  async function lookupBatch() {
+    const input = document.getElementById('batchIdInput');
+    const id = input.value.trim();
+    if (!id) { input.classList.add('error'); return; }
+
+    clearPreview();
+    input.value = id;
+
+    try {
+      const res = await fetch(`/api/batches/${encodeURIComponent(id)}`);
+      if (res.status === 404) {
+        input.classList.add('error');
+        showDeleteBanner('error', `No batch found with ID <code>${id}</code>`);
+        return;
+      }
+      if (!res.ok) {
+        showDeleteBanner('error', `Lookup failed: ${res.status}`);
+        return;
+      }
+      const data = await res.json();
+      _previewedBatchId = data.batch_id;
+
+      const paths = JSON.parse(data.image_paths || '[]');
+      const platforms = JSON.parse(data.platform || '["unknown"]');
+
+      document.getElementById('pvTitle').textContent    = data.title || `(untitled — ${data.batch_id.slice(0, 8)})`;
+      document.getElementById('pvPlatform').textContent = platforms.join(', ');
+      document.getElementById('pvGist').textContent     = data.gist || '—';
+      document.getElementById('pvAuthor').textContent   = data.author || '—';
+      document.getElementById('pvMd').textContent       = data.md_filename || 'none';
+      document.getElementById('pvFiles').innerHTML = paths.length
+        ? paths.map(p => `<span class="preview-file">${p.replace(/.*[/\\]/, '')}</span>`).join('')
+        : '<span class="preview-val dim">no image paths recorded</span>';
+
+      document.getElementById('previewPanel').style.display = 'block';
+    } catch (err) {
+      showDeleteBanner('error', `Lookup error: ${err.message}`);
+    }
+  }
+
+  async function deleteBatch() {
+    if (!_previewedBatchId) return;
+    const btn = document.getElementById('btnDeleteBatch');
+    btn.disabled = true;
+    showDeleteBanner('info', 'Deleting…');
+
+    try {
+      const res = await fetch(`/api/batches/${encodeURIComponent(_previewedBatchId)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showDeleteBanner('error', `Delete failed: ${err.detail || res.status}`);
+        btn.disabled = false;
+        return;
+      }
+      const data = await res.json();
+      clearPreview();
+      document.getElementById('batchIdInput').value = '';
+      showDeleteBanner('success',
+        `<strong>Deleted.</strong> ${data.images_deleted} image file${data.images_deleted !== 1 ? 's' : ''} removed from inbox` +
+        (data.md_deleted ? ', archive .md file deleted' : '') +
+        `, ${data.img_rows_deleted} database row${data.img_rows_deleted !== 1 ? 's' : ''} cleaned up.`
+      );
+      // re-scan orphan section in case this batch was already partially orphaned
+      scan();
+    } catch (err) {
+      showDeleteBanner('error', `Delete error: ${err.message}`);
+      btn.disabled = false;
+    }
+  }
+
+  // allow Enter key in the input to trigger lookup
+  document.getElementById('batchIdInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') lookupBatch();
+  });
 </script>
 
 </body>

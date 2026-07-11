@@ -1,0 +1,14 @@
+---
+description: TOON output format — required for all structured API responses
+---
+
+**Never return raw JSON.** Always use TOON (Token-Oriented Object Notation).
+
+- TOON is ~40% fewer tokens than JSON
+- Optimised for LLM consumption
+- Serialization handled by `_extract_content/output_utils.py` (`save_output` / `save_combined`)
+
+Applies to: OCR results, batch metadata, search results, any endpoint returning structured data.
+
+## Exception
+Health check (`GET /health`) may return `{"status": "ok"}` — single-field JSON is acceptable.

@@ -1,0 +1,28 @@
+---
+description: Coding standards — SQL safety, transaction patterns, startup validation
+---
+
+## Always
+- **Parameterized SQL** — never string interpolation in queries (e.g. `"?" * len(ids)` for `IN` clauses)
+- **Validate `GROQ_API_KEY` at startup** — in the `lifespan` hook with a clear `RuntimeError`; never `os.environ["GROQ_API_KEY"]` inside a request handler
+- **`with conn:`** — wrap all multi-step DB writes in a single transaction block
+- **DB before filesystem** — commit DB changes first; filesystem ops are idempotent retries if they fail
+- **Connection-per-request** — no module-level SQLite connections; use `contextlib.closing()` or equivalent
+- **Atomic file writes** — write to a temp file and rename; never overwrite in place
+
+## Never
+- Return raw JSON — use TOON (see `output-format.mdc`)
+- Store absolute Windows paths in DB — store relative to `INBOX` root
+- Call `init_db()` at import time — only from the startup lifespan hook
+- Skip file size validation on uploads
+- Build SQL with f-strings or `.format()`
+
+## Error handling
+- Per-batch `try/except` in LLM step — one batch failure must not abort the rest
+- File operations after crashes are retried as no-ops (unlink idempotent)
+- Log warnings for swallowed exceptions; never bare `except: pass`
+
+## Security
+- Sanitize markdown before `innerHTML` injection (DOMPurify or CSP header)
+- Wrap OCR text in XML/fence delimiters in Groq prompts to prevent prompt injection
+- Validate MIME type + extension on all file uploads server-side

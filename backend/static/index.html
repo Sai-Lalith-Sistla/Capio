@@ -38,6 +38,7 @@
       .grid { grid-template-columns: 1fr; }
     }
 
+    /* ── Base card ──────────────────────────────────────────────────────── */
     .card {
       background: white;
       border-radius: 16px;
@@ -63,6 +64,37 @@
       pointer-events: none;
     }
 
+    /* ── Featured hero card (Loci) ──────────────────────────────────────── */
+    .card.hero {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      gap: 22px;
+      padding: 28px 30px;
+      background: linear-gradient(135deg, #fefce8 0%, #fffbeb 60%, #fef9c3 100%);
+      border-color: #fde68a;
+    }
+    .card.hero:hover {
+      border-color: #f59e0b;
+      box-shadow: 0 8px 28px rgba(245,158,11,0.15);
+    }
+    .card.hero .card-body { flex: 1; }
+    .card.hero .card-title { font-size: 19px; color: #92400e; }
+    .card.hero .card-desc  { color: #a16207; }
+    .card.hero .card-cta {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d97706;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .card.hero .card-cta svg { transition: transform 0.18s; }
+    .card.hero:hover .card-cta svg { transform: translateX(3px); }
+
+    /* ── Icon wraps ─────────────────────────────────────────────────────── */
     .card-icon-wrap {
       width: 44px;
       height: 44px;
@@ -73,10 +105,19 @@
       flex-shrink: 0;
     }
     .card-icon-wrap svg { width: 22px; height: 22px; }
+    .card.hero .card-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+    .card.hero .card-icon-wrap svg { width: 26px; height: 26px; }
+
     .icon-indigo  { background: #eef2ff; color: #4f46e5; }
     .icon-violet  { background: #f5f3ff; color: #7c3aed; }
     .icon-emerald { background: #ecfdf5; color: #059669; }
     .icon-rose    { background: #fff1f2; color: #e11d48; }
+    .icon-amber   { background: #fef3c7; color: #d97706; }
 
     .card-title {
       font-size: 17px;
@@ -116,6 +157,7 @@
 <main>
   <div class="grid">
 
+    <!-- Pipeline tools — 2×2 grid -->
     <a class="card" href="/upload">
       <div class="card-icon-wrap icon-indigo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -166,6 +208,27 @@
       </div>
       <div class="card-title">Clean Up</div>
       <div class="card-desc">Remove database records whose source images are missing from the inbox.</div>
+    </a>
+
+    <!-- Loci — featured hero card, full width -->
+    <a class="card hero" href="/loci">
+      <div class="card-icon-wrap icon-amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a7 7 0 0 1 7 7c0 3.5-2.5 6.5-6 7.4V18h-2v-1.6C7.5 15.5 5 12.5 5 9a7 7 0 0 1 7-7z"/>
+          <line x1="9" y1="21" x2="15" y2="21"/>
+          <line x1="10" y1="18" x2="14" y2="18"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Loci</div>
+        <div class="card-desc">Your reading room — discover what to read next from your archive.</div>
+      </div>
+      <div class="card-cta">
+        Open
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </div>
     </a>
 
   </div>

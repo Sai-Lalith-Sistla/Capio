@@ -5,3 +5,4 @@ aiofiles
 groq
 easyocr
 Pillow
+mcp

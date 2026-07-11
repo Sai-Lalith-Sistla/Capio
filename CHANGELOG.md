@@ -5,6 +5,51 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2.0.0] — 2026-07-11
+
+### Added
+
+- **Loci reading room** (`/loci`): topic chips, RFM-ranked recommendations, full-screen reading panel with PDF print
+- **Topic Knowledge Graph**: force-directed D3 graph of topic co-occurrences — click any node to search, zoom and pan to explore
+- **Content usefulness feedback**: tick (✓) resurfaces a note; cross (✗) deprioritises it to the bottom of recommendations
+- **Smart Merge**: two-stage Jaccard similarity (`backend/similarity.py`) flags likely duplicate batches — title+gist+author token overlap, then 3-word body shingle overlap; auto-detected candidates shown in Browse
+- **FTS5 full-text search**: SQLite virtual table with BM25 ranking across title, gist, author, OCR text, and batch ID; 300 ms debounce, live match count
+- **SSE live feed for Steps 3 and 5**: progress streams in real time as each batch completes — batch ID, image count, char count (OCR) or title + platform (LLM)
+- **Run All button**: runs pipeline steps 1–5 in sequence, stops on first failure
+- **Stats panel**: platform chart, author chart, activity-by-month; drill-down from any bar into a filtered Browse view
+- **MCP server** (`backend/mcp_server.py`): exposes `search`, `list_batches`, `get_batch` — connect to Claude Desktop or any MCP-compatible assistant to query your archive in natural language
+- **Image viewer modal**: step through batch images one at a time with ‹ › buttons or ← → keyboard; `1 / N` counter
+- **Side-by-side compare modal**: inspect two candidate duplicate batches before merging
+- **Cross-date merge confirmation**: date mismatch no longer hard-blocks — frontend warns and asks for explicit confirmation
+- **Browse mobile reflow**: top-row buttons wrap cleanly at < 640 px
+- **`deprioritized_at` column** added to `bth_image_tbl` (safe `ALTER TABLE` migration on startup)
+- **`classification_feedback` table**: every platform change (auto or manual) recorded with before/after values and source
+
+### Fixed
+
+- **SQL injection in DELETE statements** (`api.py`, `cleanup_missing.py`): string-interpolated `WHERE id IN (…)` replaced with parameterised placeholders
+- **File deleted before DB commits** (`retitle` endpoint): DB write now committed before the archive file is touched
+- **Markdown filename collision within same day**: `_unique_md_path` uses `open("x")` (O_CREAT|O_EXCL) in a retry loop — concurrent callers each get a distinct slot atomically
+- **No transaction wrapping in merge**: entire merge operation now runs inside a single `with conn:` block; file deletions happen after the transaction commits
+- **`GROQ_API_KEY` not validated at startup**: missing key now raises `RuntimeError` at boot rather than `KeyError` at request time
+- **Retitle accumulates headers on repeated calls**: old header stripped before prepending the new one; write goes through a temp file + atomic rename
+
+### Changed
+
+- **LLM Step 5 preserves post body verbatim**: `LLM_MAX_TOKENS = -1` removes the 2 000-token cap that caused compression; prompt instructs the model to clean noise only; comments collected under `## Comments` with `**@username:**` prefixes
+- **`LLM_MODEL` extracted as a top-level constant** in `api.py`; `LLM_MAX_TOKENS = -1` sentinel controls output cap
+- **`db.py` no longer runs `init_db()` at import time**: moved to the FastAPI lifespan startup hook
+- **OCR step is now crash-safe**: each batch committed individually inside the loop; re-running after a crash resumes from remaining batches
+
+### New modules
+
+- `backend/similarity.py` — two-stage Jaccard duplicate detection
+- `backend/recommender.py` — RFM topic engine: n-gram extraction, sub-phrase elimination, recency/frequency/engagement scoring
+- `backend/mcp_server.py` — FastMCP server exposing the archive to AI assistants
+- `tests/test_retitle.py` — six tests covering header stripping and accumulation prevention
+
+---
+
 ## [1.1.0] — 2026-05-25
 
 ### Fixed
@@ -150,5 +195,6 @@ These are tracked for future releases and do not block v1.0 usage.
 
 ---
 
+[2.0.0]: https://github.com/svnsl/capio/releases/tag/v2.0.0
 [1.1.0]: https://github.com/svnsl/capio/releases/tag/v1.1.0
 [1.0.0]: https://github.com/svnsl/capio/releases/tag/v1.0.0

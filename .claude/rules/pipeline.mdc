@@ -1,0 +1,30 @@
+---
+description: 5-step processing pipeline — order, atomicity, and crash-safety rules
+---
+
+## Steps (run in order from `/process`)
+
+| # | Action | Transport | Endpoint |
+|---|---|---|---|
+| 1 | Scan inbox → `img_tbl` | POST | `/process/scan-inbox` |
+| 2 | Group continuous shots → `bth_image_tbl` | POST | `/process/batch-classify` |
+| 3 | EasyOCR → `json_data` + `toon_data` | SSE stream | `GET /process/ocr/stream` |
+| 4 | Classify platform → `platform` | POST | `/process/identify-platform` |
+| 5 | Groq LLM → `title`, `gist`, `author`, `archive/*.md` | SSE stream | `GET /process/generate-text/stream` |
+
+## Atomicity rules
+- **Per-batch commits**: commit each batch immediately after OCR completes; a crash leaves already-processed batches intact
+- **DB before filesystem**: always commit DB row before touching any file — never the reverse
+- **Merge**: wrap all writes in a single `with conn:` block; file deletions happen after transaction commits
+- **Retitle**: write to a temp file then atomic rename — never overwrite in place
+
+## Continuous screenshot detection
+`are_continuous_screenshots(paths)` fires **≥ 2 of 3** signals:
+1. Filenames end in consecutive integers
+2. All images share identical pixel dimensions
+3. EXIF timestamps within 10 minutes of each other
+
+Android screenshots (`Screenshot_YYYYMMDD_HHMMSS.jpg`) pass signals 2 + 3 reliably.
+
+## Color classifier score fusion (pending feature)
+`keyword_weight = 0.85`, `color_weight = 0.15`. Assign platform only if `combined_score > 0.25`.
